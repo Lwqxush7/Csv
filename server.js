@@ -1,5 +1,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +11,10 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.set('trust proxy', true);
 app.use(express.json({ limit: '16kb' }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
@@ -263,14 +269,100 @@ function verifySignedLink(secret, rawTs, rawUid, rawSig, referrer) {
   return { ok: true, uid: uid || 'pj-link-user' };
 }
 
-function isBlockedHost(hostname) {
-  const h = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+const ALLOWED_PROXY_HOSTS = new Set([
+  'biquote.io',
+  'query1.finance.yahoo.com',
+  'query2.finance.yahoo.com',
+  'api.insightsentry.com',
+  'marketdata.tradermade.com',
+  'finnhub.io',
+  'api.tiingo.com',
+  'api.twelvedata.com',
+  'api.massive.com',
+  'api-v4.fcsapi.com',
+  'fcsapi.com',
+  'quote.alltick.io',
+  'api.itick.org',
+  'www.alphavantage.co',
+  'eodhd.com',
+  'financialmodelingprep.com',
+  'api.frankfurter.dev',
+  'cdn.jsdelivr.net'
+]);
+
+export function isAllowedProxyHost(hostname) {
+  const h = String(hostname || '').toLowerCase().replace(/\.$/, '');
+  return ALLOWED_PROXY_HOSTS.has(h) || /^[a-z0-9-]+\.currency-api\.pages\.dev$/.test(h);
+}
+
+export function isBlockedIp(ip) {
+  const raw = String(ip || '').trim().toLowerCase().replace(/^\[|\]$/g, '').split('%')[0];
+  if (!raw) return true;
+  if (raw.startsWith('::ffff:')) {
+    return isBlockedIp(raw.slice(7));
+  }
+  if (net.isIPv4(raw)) {
+    const parts = raw.split('.').map(Number);
+    if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+    if (a >= 224) return true; // multicast/reserved
+    return false;
+  }
+  if (net.isIPv6(raw)) {
+    if (raw === '::' || raw === '::1') return true;
+    if (/^(fc|fd|fe8|fe9|fea|feb|ff)/i.test(raw)) return true;
+    return false;
+  }
+  return true;
+}
+
+export function isBlockedHost(hostname) {
+  const h = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
   if (!h || h === 'localhost' || h === '0.0.0.0' || h === '::1' || h.endsWith('.local') || h.endsWith('.internal')) return true;
+  if (net.isIP(h)) return isBlockedIp(h);
   if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return true;
   const m172 = h.match(/^172\.(\d+)\./);
   if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
   if (/^(fc|fd|fe80):/i.test(h)) return true;
   return false;
+}
+
+async function validateSafeProxyUrl(rawUrl) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return { ok: false, status: 400, error: 'Invalid target URL' };
+  }
+  if (parsed.protocol !== 'https:') {
+    return { ok: false, status: 400, error: 'Only HTTPS targets are allowed' };
+  }
+  if (parsed.username || parsed.password) {
+    return { ok: false, status: 403, error: 'URL credentials are not allowed' };
+  }
+  if (parsed.port && parsed.port !== '443') {
+    return { ok: false, status: 403, error: 'Target port is not allowed' };
+  }
+  if (isBlockedHost(parsed.hostname) || !isAllowedProxyHost(parsed.hostname)) {
+    return { ok: false, status: 403, error: 'Target host is not allowed' };
+  }
+  if (!net.isIP(parsed.hostname)) {
+    let addrs;
+    try {
+      addrs = await dns.lookup(parsed.hostname, { all: true });
+    } catch {
+      return { ok: false, status: 502, error: 'Upstream DNS lookup failed' };
+    }
+    if (!Array.isArray(addrs) || !addrs.length || addrs.some(a => isBlockedIp(a.address))) {
+      return { ok: false, status: 403, error: 'Resolved upstream address is not allowed' };
+    }
+  }
+  return { ok: true, url: parsed.toString() };
 }
 
 app.get('/api/auth/status', (req, res) => {
@@ -404,31 +496,45 @@ app.get('/api/proxy', requireAuth, async (req, res) => {
   if (!target) {
     return res.status(400).json({ error: 'Missing ?url= query parameter' });
   }
-  let parsed;
+  let check = await validateSafeProxyUrl(target);
+  if (!check.ok) {
+    return res.status(check.status).json({ error: check.error });
+  }
+
   try {
-    parsed = new URL(target);
-  } catch {
-    return res.status(400).json({ error: 'Invalid target URL' });
-  }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    return res.status(400).json({ error: 'Unsupported protocol' });
-  }
-  if (isBlockedHost(parsed.hostname)) {
-    return res.status(403).json({ error: 'Target host is not allowed' });
-  }
-  try {
-    const upstream = await fetch(parsed.toString(), {
-      signal: AbortSignal.timeout(10000),
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'Accept': 'application/json, text/plain, */*'
+    let currentUrl = check.url;
+    let upstream = null;
+    for (let hop = 0; hop < 3; hop++) {
+      upstream = await fetch(currentUrl, {
+        signal: AbortSignal.timeout(10000),
+        redirect: 'manual',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': 'application/json, text/plain, */*'
+        }
+      });
+      if (upstream.status >= 300 && upstream.status < 400) {
+        const loc = upstream.headers.get('location');
+        if (!loc) break;
+        const resolvedNext = new URL(loc, currentUrl).toString();
+        const nextCheck = await validateSafeProxyUrl(resolvedNext);
+        if (!nextCheck.ok) {
+          return res.status(403).json({ error: 'Unsafe redirect target blocked' });
+        }
+        currentUrl = nextCheck.url;
+        continue;
       }
-    });
+      break;
+    }
+    if (!upstream || (upstream.status >= 300 && upstream.status < 400)) {
+      return res.status(502).json({ error: 'Too many upstream redirects' });
+    }
     const body = await upstream.text();
     const contentType = upstream.headers.get('content-type') || 'application/json; charset=utf-8';
     res.status(upstream.status);
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.send(body);
   } catch (err) {
     return res.status(502).json({ error: err?.message || 'Upstream proxy error' });
@@ -441,7 +547,9 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Server listening on http://${HOST}:${PORT}`);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  app.listen(PORT, HOST, () => {
+    console.log(`Server listening on http://${HOST}:${PORT}`);
+  });
+}
 
