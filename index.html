@@ -1262,9 +1262,20 @@
         </div>
       </div>
       <div class="settings-note">
-        <strong>24/5 CFD Kaynak Sırası:</strong> 1. biquote.io MT5 CFD (ücretsiz, anahtarsız) → 2. Yahoo 24/5 Vadeli &amp; FX (ücretsiz, anahtarsız) → 3. TraderMade (ücretsiz) → 4. Finnhub (ücretsiz) → 5. Tiingo (ücretsiz) → 6. Twelve Data (ücretsiz) → 7. Massive (ücretsiz) → 8. FCS API (ücretsiz) → 9. Finage (ücretsiz) → 10. Alpha Vantage (ücretsiz) → 11. EODHD (ücretsiz) → 12. FMP → 13. Frankfurter ECB → 14. Currency CDN jsDelivr (anahtarsız FX &amp; XAU/XAG D1). Nakit borsa endeksleri (sadece NY/Londra saatleri) yalnızca 24/5 veri yoksa son çare kullanılır.
+        <strong>24/5 CFD Kaynak Sırası:</strong> 1. biquote.io MT5 CFD (ücretsiz, anahtarsız) → 2. Yahoo 24/5 Vadeli &amp; FX (ücretsiz, anahtarsız) → 3. InsightSentry (ücretsiz, doğrudan CORS, 30.000 mum/istek) → 4. TraderMade (ücretsiz) → 5. Finnhub (ücretsiz) → 6. Tiingo (ücretsiz) → 7. Twelve Data (ücretsiz) → 8. Massive (ücretsiz) → 9. FCS API (ücretsiz) → 10. AllTick (ücretsiz) → 11. iTick (ücretsiz, doğrudan CORS) → 12. Alpha Vantage (ücretsiz) → 13. EODHD (ücretsiz) → 14. FMP → 15. Frankfurter ECB → 16. Currency CDN jsDelivr (anahtarsız FX &amp; XAU/XAG D1). Nakit borsa endeksleri (sadece NY/Londra saatleri) yalnızca 24/5 veri yoksa son çare kullanılır.
       </div>
       <div class="settings-grid">
+        <div class="setting-box">
+          <div class="setting-head"><strong>InsightSentry API Token (Doğrudan CORS • 15 Parite • 30.000 Mum)</strong><span id="insightBadge" class="badge">Yok</span></div>
+          <div class="setting-hint">Ücretsiz planda ayda 1.000 istek, 5 istek/dk, tek istekte 30.000 mum (<a href="https://insightsentry.com/dashboard" target="_blank" rel="noopener">insightsentry.com</a>). Doğrudan tarayıcı CORS desteğiyle M1–MN1 Forex, Altın/Gümüş, Endeks ve Petrol/Doğalgaz sağlar.</div>
+          <input type="password" id="insightKey" class="input" placeholder="InsightSentry Bearer token girin" autocomplete="off" />
+          <div class="setting-row">
+            <button type="button" id="insightSaveBtn" class="btn btn-primary btn-sm">Kaydet</button>
+            <button type="button" id="insightTestBtn" class="btn btn-sm">Test Et</button>
+            <button type="button" id="insightClearBtn" class="btn btn-danger btn-sm">Temizle</button>
+          </div>
+          <div id="insightMsg" class="msg-line"></div>
+        </div>
         <div class="setting-box">
           <div class="setting-head"><strong>TraderMade API Key (15 Parite • 24/5 CFD)</strong><span id="tmBadge" class="badge">Yok</span></div>
           <div class="setting-hint">Ücretsiz ayda 1.000 istek (<a href="https://tradermade.com" target="_blank" rel="noopener">tradermade.com</a>). Forex, Altın, Gümüş, NAS100, SPX500, US30, GER30, UK100, Petrol ve Doğalgaz için 24/5 veri sağlar.</div>
@@ -1339,7 +1350,7 @@
 
         <div class="setting-box">
           <div class="setting-head"><strong>Alpha Vantage API Key (Forex &amp; WTI/Brent/Doğalgaz)</strong><span id="avBadge" class="badge">Yok</span></div>
-          <div class="setting-hint">Ücretsiz 25 istek/gün (<a href="https://www.alphavantage.co" target="_blank" rel="noopener">alphavantage.co</a>). Doğrudan CORS destekler; FX &amp; Emtia D1 yedeği.</div>
+          <div class="setting-hint">Ücretsiz 25 istek/gün (<a href="https://www.alphavantage.co" target="_blank" rel="noopener">alphavantage.co</a>). Proxy üzerinden veya doğrudan FX &amp; Emtia yedeği.</div>
           <input type="password" id="avKey" class="input" placeholder="Alpha Vantage apikey girin" autocomplete="off" />
           <div class="setting-row">
             <button type="button" id="avSaveBtn" class="btn btn-primary btn-sm">Kaydet</button>
@@ -1374,15 +1385,27 @@
         </div>
 
         <div class="setting-box">
-          <div class="setting-head"><strong>Finage API Key (Forex, XAU/XAG &amp; Endeks • Yeni)</strong><span id="finageBadge" class="badge">Yok</span></div>
-          <div class="setting-hint">Ücretsiz plan (<a href="https://finage.co.uk" target="_blank" rel="noopener">finage.co.uk</a>). Forex, Altın/Gümüş ve endekslerde M1–D1 tarihsel mum yedeği sunar.</div>
-          <input type="password" id="finageKey" class="input" placeholder="Finage apikey girin" autocomplete="off" />
+          <div class="setting-head"><strong>AllTick API Token (15 Parite • 24/5 &amp; Geniş Kapsam)</strong><span id="alltickBadge" class="badge">Yok</span></div>
+          <div class="setting-hint">Ücretsiz günde 1.000 istek (<a href="https://alltick.co/register" target="_blank" rel="noopener">alltick.co</a>). Forex, Altın/Gümüş, Endeks ve Petrol/Doğalgaz için M1–MN1 mum verisi sağlar.</div>
+          <input type="password" id="alltickKey" class="input" placeholder="AllTick token girin" autocomplete="off" />
           <div class="setting-row">
-            <button type="button" id="finageSaveBtn" class="btn btn-primary btn-sm">Kaydet</button>
-            <button type="button" id="finageTestBtn" class="btn btn-sm">Test Et</button>
-            <button type="button" id="finageClearBtn" class="btn btn-danger btn-sm">Temizle</button>
+            <button type="button" id="alltickSaveBtn" class="btn btn-primary btn-sm">Kaydet</button>
+            <button type="button" id="alltickTestBtn" class="btn btn-sm">Test Et</button>
+            <button type="button" id="alltickClearBtn" class="btn btn-danger btn-sm">Temizle</button>
           </div>
-          <div id="finageMsg" class="msg-line"></div>
+          <div id="alltickMsg" class="msg-line"></div>
+        </div>
+
+        <div class="setting-box">
+          <div class="setting-head"><strong>iTick API Token (Doğrudan CORS • Forex, Altın/Gümüş &amp; Endeks)</strong><span id="itickBadge" class="badge">Yok</span></div>
+          <div class="setting-hint">Ücretsiz kişisel plan (<a href="https://itick.org/en/register" target="_blank" rel="noopener">itick.org</a>). Doğrudan tarayıcı CORS desteğiyle proxy gerektirmeden M1–MN1 tarihsel mum çeker.</div>
+          <input type="password" id="itickKey" class="input" placeholder="iTick token girin" autocomplete="off" />
+          <div class="setting-row">
+            <button type="button" id="itickSaveBtn" class="btn btn-primary btn-sm">Kaydet</button>
+            <button type="button" id="itickTestBtn" class="btn btn-sm">Test Et</button>
+            <button type="button" id="itickClearBtn" class="btn btn-danger btn-sm">Temizle</button>
+          </div>
+          <div id="itickMsg" class="msg-line"></div>
         </div>
 
         <div class="setting-box" style="grid-column: 1 / -1;">
@@ -1644,33 +1667,35 @@
 
       // 24/5 Asya+Londra+NY kapsami icin Vadeli (NQ=F, ES=F, YM=F, GC=F, SI=F, CL=F, BZ=F, NG=F) oncelikli, nakit borsa (^NDX vb.) sadece son care
       const PAIRS = {
-        EURUSD: { code: 'EURUSD', cat: 'forex', name: 'Euro / ABD Doları', dec: 5, yahoo: 'EURUSD=X', yahooAlt: null, yahooCash: null, biquote: ['EURUSD'], tm: 'EURUSD', finnhub: 'OANDA:EUR_USD', tiingo: 'eurusd', td: 'EUR/USD', massive: 'C:EURUSD', fcs: 'EUR/USD', finage: { kind: 'forex', sym: 'EURUSD' }, av: { fx: 'EUR', to: 'USD' }, eodhd: 'EURUSD.FOREX', fmp: 'EURUSD', fxBase: 'EUR', fxQuote: 'USD', tz: 'UTC' },
-        GBPUSD: { code: 'GBPUSD', cat: 'forex', name: 'Sterlin / ABD Doları', dec: 5, yahoo: 'GBPUSD=X', yahooAlt: null, yahooCash: null, biquote: ['GBPUSD'], tm: 'GBPUSD', finnhub: 'OANDA:GBP_USD', tiingo: 'gbpusd', td: 'GBP/USD', massive: 'C:GBPUSD', fcs: 'GBP/USD', finage: { kind: 'forex', sym: 'GBPUSD' }, av: { fx: 'GBP', to: 'USD' }, eodhd: 'GBPUSD.FOREX', fmp: 'GBPUSD', fxBase: 'GBP', fxQuote: 'USD', tz: 'UTC' },
-        USDJPY: { code: 'USDJPY', cat: 'forex', name: 'ABD Doları / Japon Yeni', dec: 3, yahoo: 'USDJPY=X', yahooAlt: null, yahooCash: null, biquote: ['USDJPY'], tm: 'USDJPY', finnhub: 'OANDA:USD_JPY', tiingo: 'usdjpy', td: 'USD/JPY', massive: 'C:USDJPY', fcs: 'USD/JPY', finage: { kind: 'forex', sym: 'USDJPY' }, av: { fx: 'USD', to: 'JPY' }, eodhd: 'USDJPY.FOREX', fmp: 'USDJPY', fxBase: 'USD', fxQuote: 'JPY', tz: 'UTC' },
-        USDCHF: { code: 'USDCHF', cat: 'forex', name: 'ABD Doları / İsviçre Frangı', dec: 5, yahoo: 'USDCHF=X', yahooAlt: null, yahooCash: null, biquote: ['USDCHF'], tm: 'USDCHF', finnhub: 'OANDA:USD_CHF', tiingo: 'usdchf', td: 'USD/CHF', massive: 'C:USDCHF', fcs: 'USD/CHF', finage: { kind: 'forex', sym: 'USDCHF' }, av: { fx: 'USD', to: 'CHF' }, eodhd: 'USDCHF.FOREX', fmp: 'USDCHF', fxBase: 'USD', fxQuote: 'CHF', tz: 'UTC' },
-        AUDUSD: { code: 'AUDUSD', cat: 'forex', name: 'Avustralya Doları / USD', dec: 5, yahoo: 'AUDUSD=X', yahooAlt: null, yahooCash: null, biquote: ['AUDUSD'], tm: 'AUDUSD', finnhub: 'OANDA:AUD_USD', tiingo: 'audusd', td: 'AUD/USD', massive: 'C:AUDUSD', fcs: 'AUD/USD', finage: { kind: 'forex', sym: 'AUDUSD' }, av: { fx: 'AUD', to: 'USD' }, eodhd: 'AUDUSD.FOREX', fmp: 'AUDUSD', fxBase: 'AUD', fxQuote: 'USD', tz: 'UTC' },
+        EURUSD: { code: 'EURUSD', cat: 'forex', name: 'Euro / ABD Doları', dec: 5, yahoo: 'EURUSD=X', yahooAlt: null, yahooCash: null, biquote: ['EURUSD'], insight: { syms: ['OANDA:EURUSD', 'PEPPERSTONE:EURUSD', 'FX:EURUSD'], q: 'EURUSD' }, tm: 'EURUSD', finnhub: 'OANDA:EUR_USD', tiingo: 'eurusd', td: 'EUR/USD', massive: 'C:EURUSD', fcs: 'EUR/USD', alltick: ['EURUSD'], itick: { kind: 'forex', codes: ['EURUSD'] }, av: { fx: 'EUR', to: 'USD' }, eodhd: 'EURUSD.FOREX', fmp: 'EURUSD', fxBase: 'EUR', fxQuote: 'USD', tz: 'UTC' },
+        GBPUSD: { code: 'GBPUSD', cat: 'forex', name: 'Sterlin / ABD Doları', dec: 5, yahoo: 'GBPUSD=X', yahooAlt: null, yahooCash: null, biquote: ['GBPUSD'], insight: { syms: ['OANDA:GBPUSD', 'PEPPERSTONE:GBPUSD', 'FX:GBPUSD'], q: 'GBPUSD' }, tm: 'GBPUSD', finnhub: 'OANDA:GBP_USD', tiingo: 'gbpusd', td: 'GBP/USD', massive: 'C:GBPUSD', fcs: 'GBP/USD', alltick: ['GBPUSD'], itick: { kind: 'forex', codes: ['GBPUSD'] }, av: { fx: 'GBP', to: 'USD' }, eodhd: 'GBPUSD.FOREX', fmp: 'GBPUSD', fxBase: 'GBP', fxQuote: 'USD', tz: 'UTC' },
+        USDJPY: { code: 'USDJPY', cat: 'forex', name: 'ABD Doları / Japon Yeni', dec: 3, yahoo: 'USDJPY=X', yahooAlt: null, yahooCash: null, biquote: ['USDJPY'], insight: { syms: ['OANDA:USDJPY', 'PEPPERSTONE:USDJPY', 'FX:USDJPY'], q: 'USDJPY' }, tm: 'USDJPY', finnhub: 'OANDA:USD_JPY', tiingo: 'usdjpy', td: 'USD/JPY', massive: 'C:USDJPY', fcs: 'USD/JPY', alltick: ['USDJPY'], itick: { kind: 'forex', codes: ['USDJPY'] }, av: { fx: 'USD', to: 'JPY' }, eodhd: 'USDJPY.FOREX', fmp: 'USDJPY', fxBase: 'USD', fxQuote: 'JPY', tz: 'UTC' },
+        USDCHF: { code: 'USDCHF', cat: 'forex', name: 'ABD Doları / İsviçre Frangı', dec: 5, yahoo: 'USDCHF=X', yahooAlt: null, yahooCash: null, biquote: ['USDCHF'], insight: { syms: ['OANDA:USDCHF', 'PEPPERSTONE:USDCHF', 'FX:USDCHF'], q: 'USDCHF' }, tm: 'USDCHF', finnhub: 'OANDA:USD_CHF', tiingo: 'usdchf', td: 'USD/CHF', massive: 'C:USDCHF', fcs: 'USD/CHF', alltick: ['USDCHF'], itick: { kind: 'forex', codes: ['USDCHF'] }, av: { fx: 'USD', to: 'CHF' }, eodhd: 'USDCHF.FOREX', fmp: 'USDCHF', fxBase: 'USD', fxQuote: 'CHF', tz: 'UTC' },
+        AUDUSD: { code: 'AUDUSD', cat: 'forex', name: 'Avustralya Doları / USD', dec: 5, yahoo: 'AUDUSD=X', yahooAlt: null, yahooCash: null, biquote: ['AUDUSD'], insight: { syms: ['OANDA:AUDUSD', 'PEPPERSTONE:AUDUSD', 'FX:AUDUSD'], q: 'AUDUSD' }, tm: 'AUDUSD', finnhub: 'OANDA:AUD_USD', tiingo: 'audusd', td: 'AUD/USD', massive: 'C:AUDUSD', fcs: 'AUD/USD', alltick: ['AUDUSD'], itick: { kind: 'forex', codes: ['AUDUSD'] }, av: { fx: 'AUD', to: 'USD' }, eodhd: 'AUDUSD.FOREX', fmp: 'AUDUSD', fxBase: 'AUD', fxQuote: 'USD', tz: 'UTC' },
 
-        NAS100: { code: 'NAS100', cat: 'index', name: 'Nasdaq 100', dec: 2, yahoo: 'NQ=F', yahooIsFutures: true, yahooAlt: null, yahooCash: '^NDX', biquote: ['USTEC', 'NAS100', 'US100', 'NDX100', 'TECH100'], tm: 'NAS100', finnhub: 'OANDA:NAS100_USD', tiingo: null, td: 'NDX', massive: 'I:NDX', fcs: 'NDX', finage: { kind: 'index', sym: 'NDX' }, av: null, eodhd: 'NDX.INDX', fmp: '^NDX', tz: 'America/New_York', maxBasisDiff: 0.06 },
-        SP500:  { code: 'SP500',  cat: 'index', name: 'S&P 500',    dec: 2, yahoo: 'ES=F', yahooIsFutures: true, yahooAlt: null, yahooCash: '^GSPC', biquote: ['US500', 'SP500', 'SPX500', 'USA500'], tm: 'SPX500', finnhub: 'OANDA:SPX500_USD', tiingo: null, td: 'SPX', massive: 'I:SPX', fcs: 'SPX', finage: { kind: 'index', sym: 'SPX' }, av: null, eodhd: 'GSPC.INDX', fmp: '^GSPC', tz: 'America/New_York', maxBasisDiff: 0.06 },
-        US30:   { code: 'US30',   cat: 'index', name: 'Dow Jones 30', dec: 2, yahoo: 'YM=F', yahooIsFutures: true, yahooAlt: null, yahooCash: '^DJI', biquote: ['US30', 'DJ30', 'USA30', 'WS30'], tm: 'USA30', finnhub: 'OANDA:US30_USD', tiingo: null, td: 'DJI', massive: 'I:DJI', fcs: 'DJI', finage: { kind: 'index', sym: 'DJI' }, av: null, eodhd: 'DJI.INDX', fmp: '^DJI', tz: 'America/New_York', maxBasisDiff: 0.06 },
-        GER40:  { code: 'GER40',  cat: 'index', name: 'DAX 40',     dec: 2, yahoo: null, yahooIsFutures: false, yahooAlt: null, yahooCash: '^GDAXI', biquote: ['DE30', 'DE40', 'GER40', 'GER30', 'DAX40', 'DAX'], tm: 'GER30', finnhub: 'OANDA:DE30_EUR', tiingo: null, td: 'GDAXI', massive: null, fcs: 'GDAXI', finage: { kind: 'index', sym: 'DAX' }, av: null, eodhd: 'GDAXI.INDX', fmp: '^GDAXI', tz: 'Europe/Berlin', maxBasisDiff: 0.05 },
-        UK100:  { code: 'UK100',  cat: 'index', name: 'FTSE 100',   dec: 2, yahoo: null, yahooIsFutures: false, yahooAlt: null, yahooCash: '^FTSE', biquote: ['UK100', 'FTSE100', 'FT100'], tm: 'UK100', finnhub: 'OANDA:UK100_GBP', tiingo: null, td: 'FTSE', massive: null, fcs: 'FTSE', finage: { kind: 'index', sym: 'UKX' }, av: null, eodhd: 'FTSE.INDX', fmp: '^FTSE', tz: 'Europe/London', maxBasisDiff: 0.05 },
+        NAS100: { code: 'NAS100', cat: 'index', name: 'Nasdaq 100', dec: 2, yahoo: 'NQ=F', yahooIsFutures: true, yahooAlt: null, yahooCash: '^NDX', biquote: ['USTEC', 'NAS100', 'US100', 'NDX100', 'TECH100'], insight: { syms: ['OANDA:NAS100USD', 'PEPPERSTONE:NAS100', 'CME_MINI:NQ1!'], q: 'NAS100' }, tm: 'NAS100', finnhub: 'OANDA:NAS100_USD', tiingo: null, td: 'NDX', massive: 'I:NDX', fcs: 'NDX', alltick: ['NAS100', 'US100'], itick: { kind: 'indices', codes: ['NDX', 'US100'] }, av: null, eodhd: 'NDX.INDX', fmp: '^NDX', tz: 'America/New_York', maxBasisDiff: 0.06 },
+        SP500:  { code: 'SP500',  cat: 'index', name: 'S&P 500',    dec: 2, yahoo: 'ES=F', yahooIsFutures: true, yahooAlt: null, yahooCash: '^GSPC', biquote: ['US500', 'SP500', 'SPX500', 'USA500'], insight: { syms: ['OANDA:SPX500USD', 'PEPPERSTONE:US500', 'CME_MINI:ES1!'], q: 'SPX500' }, tm: 'SPX500', finnhub: 'OANDA:SPX500_USD', tiingo: null, td: 'SPX', massive: 'I:SPX', fcs: 'SPX', alltick: ['SPX500', 'US500'], itick: { kind: 'indices', codes: ['SPX', 'SPX500'] }, av: null, eodhd: 'GSPC.INDX', fmp: '^GSPC', tz: 'America/New_York', maxBasisDiff: 0.06 },
+        US30:   { code: 'US30',   cat: 'index', name: 'Dow Jones 30', dec: 2, yahoo: 'YM=F', yahooIsFutures: true, yahooAlt: null, yahooCash: '^DJI', biquote: ['US30', 'DJ30', 'USA30', 'WS30'], insight: { syms: ['OANDA:US30USD', 'PEPPERSTONE:US30', 'CBOT_MINI:YM1!'], q: 'US30' }, tm: 'USA30', finnhub: 'OANDA:US30_USD', tiingo: null, td: 'DJI', massive: 'I:DJI', fcs: 'DJI', alltick: ['US30', 'USA30'], itick: { kind: 'indices', codes: ['DJI', 'US30'] }, av: null, eodhd: 'DJI.INDX', fmp: '^DJI', tz: 'America/New_York', maxBasisDiff: 0.06 },
+        GER40:  { code: 'GER40',  cat: 'index', name: 'DAX 40',     dec: 2, yahoo: null, yahooIsFutures: false, yahooAlt: null, yahooCash: '^GDAXI', biquote: ['DE30', 'DE40', 'GER40', 'GER30', 'DAX40', 'DAX'], insight: { syms: ['OANDA:DE30EUR', 'PEPPERSTONE:GER40', 'FOREXCOM:GER40'], q: 'GER40' }, tm: 'GER30', finnhub: 'OANDA:DE30_EUR', tiingo: null, td: 'GDAXI', massive: null, fcs: 'GDAXI', alltick: ['GER40', 'GER30'], itick: { kind: 'indices', codes: ['DAX', 'GER30'] }, av: null, eodhd: 'GDAXI.INDX', fmp: '^GDAXI', tz: 'Europe/Berlin', maxBasisDiff: 0.05 },
+        UK100:  { code: 'UK100',  cat: 'index', name: 'FTSE 100',   dec: 2, yahoo: null, yahooIsFutures: false, yahooAlt: null, yahooCash: '^FTSE', biquote: ['UK100', 'FTSE100', 'FT100'], insight: { syms: ['OANDA:UK100GBP', 'PEPPERSTONE:UK100', 'FOREXCOM:UK100'], q: 'UK100' }, tm: 'UK100', finnhub: 'OANDA:UK100_GBP', tiingo: null, td: 'FTSE', massive: null, fcs: 'FTSE', alltick: ['UK100', 'FTSE100'], itick: { kind: 'indices', codes: ['FTSE', 'UK100'] }, av: null, eodhd: 'FTSE.INDX', fmp: '^FTSE', tz: 'Europe/London', maxBasisDiff: 0.05 },
 
-        XAUUSD: { code: 'XAUUSD', cat: 'commodity', name: 'Altın Spot / USD', dec: 2, yahoo: 'GC=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['XAUUSD', 'GOLD'], tm: 'XAUUSD', finnhub: 'OANDA:XAU_USD', tiingo: 'xauusd', td: 'XAU/USD', massive: 'C:XAUUSD', fcs: 'XAU/USD', finage: { kind: 'forex', sym: 'XAUUSD' }, av: null, eodhd: 'XAUUSD.FOREX', fmp: 'GCUSD', cdnBase: 'xau', cdnQuote: 'usd', tz: 'America/New_York', maxBasisDiff: 0.06 },
-        XAGUSD: { code: 'XAGUSD', cat: 'commodity', name: 'Gümüş Spot / USD', dec: 3, yahoo: 'SI=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['XAGUSD', 'SILVER'], tm: 'XAGUSD', finnhub: 'OANDA:XAG_USD', tiingo: 'xagusd', td: 'XAG/USD', massive: 'C:XAGUSD', fcs: 'XAG/USD', finage: { kind: 'forex', sym: 'XAGUSD' }, av: null, eodhd: 'XAGUSD.FOREX', fmp: 'SIUSD', cdnBase: 'xag', cdnQuote: 'usd', tz: 'America/New_York', maxBasisDiff: 0.08 },
-        USOIL:  { code: 'USOIL',  cat: 'commodity', name: 'WTI Ham Petrol',   dec: 2, yahoo: 'CL=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['USOIL', 'WTI', 'XTIUSD', 'USOUSD'], tm: 'OIL', finnhub: 'OANDA:WTICO_USD', tiingo: null, td: 'WTI/USD', massive: null, fcs: 'WTI/USD', finage: null, av: { comm: 'WTI' }, eodhd: 'CL.COMM', fmp: 'CLUSD', tz: 'America/New_York', maxBasisDiff: 0.12 },
-        UKOIL:  { code: 'UKOIL',  cat: 'commodity', name: 'Brent Petrol',     dec: 2, yahoo: 'BZ=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['UKOIL', 'BRENT', 'XBRUSD', 'UKOUSD'], tm: 'UKOIL', finnhub: 'OANDA:BCO_USD', tiingo: null, td: 'XBR/USD', massive: null, fcs: 'BRENT/USD', finage: null, av: { comm: 'BRENT' }, eodhd: 'BZ.COMM', fmp: 'BZUSD', tz: 'America/New_York', maxBasisDiff: 0.12 },
-        NATGAS: { code: 'NATGAS', cat: 'commodity', name: 'Doğalgaz',         dec: 3, yahoo: 'NG=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['XNGUSD', 'NATGAS', 'NGAS'], tm: 'NATGAS', finnhub: 'OANDA:NATGAS_USD', tiingo: null, td: 'NG/USD', massive: null, fcs: 'NG/USD', finage: null, av: { comm: 'NATURAL_GAS' }, eodhd: 'NG.COMM', fmp: 'NGUSD', tz: 'America/New_York', maxBasisDiff: 0.28 }
+        XAUUSD: { code: 'XAUUSD', cat: 'commodity', name: 'Altın Spot / USD', dec: 2, yahoo: 'GC=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['XAUUSD', 'GOLD'], insight: { syms: ['OANDA:XAUUSD', 'PEPPERSTONE:XAUUSD', 'COMEX:GC1!'], q: 'XAUUSD' }, tm: 'XAUUSD', finnhub: 'OANDA:XAU_USD', tiingo: 'xauusd', td: 'XAU/USD', massive: 'C:XAUUSD', fcs: 'XAU/USD', alltick: ['XAUUSD', 'GOLD'], itick: { kind: 'forex', codes: ['XAUUSD'] }, av: null, eodhd: 'XAUUSD.FOREX', fmp: 'GCUSD', cdnBase: 'xau', cdnQuote: 'usd', tz: 'America/New_York', maxBasisDiff: 0.06 },
+        XAGUSD: { code: 'XAGUSD', cat: 'commodity', name: 'Gümüş Spot / USD', dec: 3, yahoo: 'SI=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['XAGUSD', 'SILVER'], insight: { syms: ['OANDA:XAGUSD', 'PEPPERSTONE:XAGUSD', 'COMEX:SI1!'], q: 'XAGUSD' }, tm: 'XAGUSD', finnhub: 'OANDA:XAG_USD', tiingo: 'xagusd', td: 'XAG/USD', massive: 'C:XAGUSD', fcs: 'XAG/USD', alltick: ['XAGUSD', 'SILVER'], itick: { kind: 'forex', codes: ['XAGUSD'] }, av: null, eodhd: 'XAGUSD.FOREX', fmp: 'SIUSD', cdnBase: 'xag', cdnQuote: 'usd', tz: 'America/New_York', maxBasisDiff: 0.08 },
+        USOIL:  { code: 'USOIL',  cat: 'commodity', name: 'WTI Ham Petrol',   dec: 2, yahoo: 'CL=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['USOIL', 'WTI', 'XTIUSD', 'USOUSD'], insight: { syms: ['OANDA:WTICOUSD', 'PEPPERSTONE:USOIL', 'NYMEX:CL1!'], q: 'WTICOUSD' }, tm: 'OIL', finnhub: 'OANDA:WTICO_USD', tiingo: null, td: 'WTI/USD', massive: null, fcs: 'WTI/USD', alltick: ['USOIL', 'USOUSD'], itick: null, av: { comm: 'WTI' }, eodhd: 'CL.COMM', fmp: 'CLUSD', tz: 'America/New_York', maxBasisDiff: 0.12 },
+        UKOIL:  { code: 'UKOIL',  cat: 'commodity', name: 'Brent Petrol',     dec: 2, yahoo: 'BZ=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['UKOIL', 'BRENT', 'XBRUSD', 'UKOUSD'], insight: { syms: ['OANDA:BCOUSD', 'PEPPERSTONE:UKOIL', 'FX:UKOIL'], q: 'BCOUSD' }, tm: 'UKOIL', finnhub: 'OANDA:BCO_USD', tiingo: null, td: 'XBR/USD', massive: null, fcs: 'BRENT/USD', alltick: ['UKOIL', 'UKOUSD'], itick: null, av: { comm: 'BRENT' }, eodhd: 'BZ.COMM', fmp: 'BZUSD', tz: 'America/New_York', maxBasisDiff: 0.12 },
+        NATGAS: { code: 'NATGAS', cat: 'commodity', name: 'Doğalgaz',         dec: 3, yahoo: 'NG=F', yahooIsFutures: true, yahooAlt: null, yahooCash: null, biquote: ['XNGUSD', 'NATGAS', 'NGAS'], insight: { syms: ['OANDA:NATGASUSD', 'PEPPERSTONE:NATGAS', 'NYMEX:NG1!'], q: 'NATGAS' }, tm: 'NATGAS', finnhub: 'OANDA:NATGAS_USD', tiingo: null, td: 'NG/USD', massive: null, fcs: 'NG/USD', alltick: ['NATGAS', 'XNGUSD'], itick: null, av: { comm: 'NATURAL_GAS' }, eodhd: 'NG.COMM', fmp: 'NGUSD', tz: 'America/New_York', maxBasisDiff: 0.28 }
       };
 
       const STORE = {
+        insight: 'cfd_key_insightsentry',
         tm: 'cfd_key_tradermade',
         finnhub: 'cfd_key_finnhub',
         tiingo: 'cfd_key_tiingo',
         td: 'cfd_key_twelvedata',
         massive: 'cfd_key_massive',
         fcs: 'cfd_key_fcs',
-        finage: 'cfd_key_finage',
+        alltick: 'cfd_key_alltick',
+        itick: 'cfd_key_itick',
         av: 'cfd_key_alphavantage',
         eodhd: 'cfd_key_eodhd',
         fmp: 'cfd_key_fmp',
@@ -1681,13 +1706,15 @@
       };
 
       const BIQUOTE_TF = { M1: '1m', M5: '5m', M15: '15m', M30: '30m', H1: '1h', H4: '4h', D1: '1d' };
+      const INSIGHT_TF = { M1: ['minute', 1], M3: ['minute', 3], M5: ['minute', 5], M15: ['minute', 15], M30: ['minute', 30], H1: ['hour', 1], H2: ['hour', 2], H4: ['hour', 4], D1: ['day', 1], W1: ['week', 1], MN1: ['month', 1] };
       const TM_TF = { M1: ['minute', 1], M5: ['minute', 5], M15: ['minute', 15], M30: ['minute', 30], H1: ['hourly', 1], H4: ['hourly', 4], D1: ['daily', 1] };
       const FINNHUB_TF = { M1: '1', M5: '5', M15: '15', M30: '30', H1: '60', D1: 'D', W1: 'W', MN1: 'M' };
       const TIINGO_TF = { M1: '1min', M5: '5min', M15: '15min', M30: '30min', H1: '1hour', D1: '1day' };
       const TD_TF = { M1: '1min', M5: '5min', M15: '15min', M30: '30min', H1: '1h', H4: '4h', D1: '1day' };
       const MASSIVE_TF = { M1: [1, 'minute'], M5: [5, 'minute'], M15: [15, 'minute'], M30: [30, 'minute'], H1: [1, 'hour'], H4: [4, 'hour'], D1: [1, 'day'], W1: [1, 'week'], MN1: [1, 'month'] };
       const FCS_TF = { M1: '1m', M5: '5m', M15: '15m', M30: '30m', H1: '1h', H4: '4h', D1: '1d', W1: '1w', MN1: '1M' };
-      const FINAGE_TF = { M1: [1, 'minute', '1min'], M5: [5, 'minute', '5min'], M15: [15, 'minute', '15min'], M30: [30, 'minute', '30min'], H1: [1, 'hour', '1h'], H4: [4, 'hour', '4h'], D1: [1, 'day', '1day'] };
+      const ALLTICK_TF = { M1: 1, M5: 2, M15: 3, M30: 4, H1: 5, H4: 7, D1: 8, W1: 9, MN1: 10 };
+      const ITICK_TF = { M1: '1', M5: '2', M15: '3', M30: '4', H1: '5', D1: '8', W1: '9', MN1: '10' };
       const AV_TF = { M1: '1min', M5: '5min', M15: '15min', M30: '30min', H1: '60min', D1: 'daily' };
       const EODHD_TF = { M1: '1m', M5: '5m', H1: '1h', D1: 'd' };
       const FMP_TF = { M1: '1min', M5: '5min', M15: '15min', M30: '30min', H1: '1hour', H4: '4hour', D1: '1day' };
@@ -1711,13 +1738,16 @@
         badProxiesUntil: new Map(),
         localProxyDisabled: !(location.protocol === 'http:' || location.protocol === 'https:') || /\.github\.io$/i.test(location.hostname || ''),
         tmTodayBlocked: false,
+        insightTimes: [],
+        insightSymCache: new Map(),
         tdTimes: [],
         massiveTimes: [],
         finnhubTimes: [],
         fcsTimes: [],
         fcsBase: '',
         fcsIndexVerified: null,
-        finageTimes: [],
+        alltickTimes: [],
+        itickTimes: [],
         biquoteSymbols: null,
         logs: [],
         result: null,
@@ -1877,13 +1907,15 @@
 
       function getSettings() {
         return {
+          insight: (safeGet(STORE.insight) || '').trim(),
           tm: (safeGet(STORE.tm) || '').trim(),
           finnhub: (safeGet(STORE.finnhub) || '').trim(),
           tiingo: (safeGet(STORE.tiingo) || '').trim(),
           td: (safeGet(STORE.td) || '').trim(),
           massive: (safeGet(STORE.massive) || '').trim(),
           fcs: (safeGet(STORE.fcs) || '').trim(),
-          finage: (safeGet(STORE.finage) || '').trim(),
+          alltick: (safeGet(STORE.alltick) || '').trim(),
+          itick: (safeGet(STORE.itick) || '').trim(),
           av: (safeGet(STORE.av) || '').trim(),
           eodhd: (safeGet(STORE.eodhd) || '').trim(),
           fmp: (safeGet(STORE.fmp) || '').trim(),
@@ -1895,13 +1927,15 @@
 
       function refreshSettingsUi() {
         const s = getSettings();
+        $('insightKey').value = s.insight;
         $('tmKey').value = s.tm;
         $('finnhubKey').value = s.finnhub;
         $('tiingoKey').value = s.tiingo;
         $('tdKey').value = s.td;
         $('massiveKey').value = s.massive;
         $('fcsKey').value = s.fcs;
-        $('finageKey').value = s.finage;
+        $('alltickKey').value = s.alltick;
+        $('itickKey').value = s.itick;
         $('avKey').value = s.av;
         $('eodhdKey').value = s.eodhd;
         $('fmpKey').value = s.fmp;
@@ -1913,20 +1947,22 @@
           $(id).textContent = has ? 'Kayıtlı' : 'Yok';
           $(id).className = `badge ${has ? 'ok' : ''}`;
         };
+        setBadge('insightBadge', !!s.insight);
         setBadge('tmBadge', !!s.tm);
         setBadge('finnhubBadge', !!s.finnhub);
         setBadge('tiingoBadge', !!s.tiingo);
         setBadge('tdBadge', !!s.td);
         setBadge('massiveBadge', !!s.massive);
         setBadge('fcsBadge', !!s.fcs);
-        setBadge('finageBadge', !!s.finage);
+        setBadge('alltickBadge', !!s.alltick);
+        setBadge('itickBadge', !!s.itick);
         setBadge('avBadge', !!s.av);
         setBadge('eodhdBadge', !!s.eodhd);
         setBadge('fmpBadge', !!s.fmp);
         $('proxyBadge').textContent = s.proxy ? 'Özel Proxy Aktif' : 'Hazır Proxy';
         $('proxyBadge').className = `badge ${s.proxy ? 'ok' : ''}`;
 
-        const count = [s.tm, s.finnhub, s.tiingo, s.td, s.massive, s.fcs, s.finage, s.av, s.eodhd, s.fmp].filter(Boolean).length;
+        const count = [s.insight, s.tm, s.finnhub, s.tiingo, s.td, s.massive, s.fcs, s.alltick, s.itick, s.av, s.eodhd, s.fmp].filter(Boolean).length;
         $('settingsKeyCount').textContent = `${count} Anahtar`;
       }
 
@@ -2311,120 +2347,290 @@
         };
       }
 
-      // Vadeli/Spot baz farki (basis) otomatik hizalama ve tutarlilik dogrulamasi
-      function alignAndCheckConsistency(tfBars, candidateBars, candTf, pair, allowBasisShift, cachedRatio, maxStrictDiff = 0.004) {
-        if (!candidateBars?.length) return { ok: true, bars: candidateBars, diff: 0, ratio: 1, shifted: false };
-        const isCandDailyPlus = candTf === 'D1' || candTf === 'W1' || candTf === 'MN1';
-        const intraTfs = ['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'H2', 'M3'];
-        const ratios = [];
+      // Vadeli/Spot baz farki (basis) parcali/donemsel otomatik hizalama ve tutarlilik dogrulamasi
+      function buildBasisProfileFromPoints(rawPoints, allowBasisShift, pair, strictThresh = 0.004) {
+        const pts = (rawPoints || []).filter(p => Number.isFinite(p.time) && Number.isFinite(p.ratio) && p.ratio > 0).sort((a, b) => a.time - b.time);
+        if (!pts.length) return null;
 
-        const pushRatio = (refVal, candVal) => {
-          if (refVal > 0 && candVal > 0) ratios.push(refVal / candVal);
+        const calcStats = arr => {
+          const vals = arr.map(x => x.ratio).sort((a, b) => a - b);
+          const med = vals[Math.floor(vals.length / 2)];
+          const devs = vals.map(v => Math.abs(v - med)).sort((a, b) => a - b);
+          const mad = devs[Math.floor(devs.length / 2)];
+          return { med, mad, diff: Math.abs(1 - med) };
         };
 
-        if (tfBars[candTf]?.length) {
-          const base = tfBars[candTf];
-          const cMap = new Map(candidateBars.map(c => [c.time, c]));
-          for (const b of base) {
-            const m = cMap.get(b.time);
-            if (m) { pushRatio(b.close, m.close); if (ratios.length >= 60) break; }
+        // Kontrat vade gecisi (orn. GC=F Aralik -> Subat) gibi ani baz sicramalarini tekil segmentlere ayir
+        const splitPts = [];
+        let segStartIdx = 0;
+        const win = 5;
+        if (pts.length >= win * 2 + 2) {
+          for (let i = win; i <= pts.length - win; i++) {
+            const left = calcStats(pts.slice(segStartIdx, i));
+            const right = calcStats(pts.slice(i, i + win));
+            if (Math.abs(right.med - left.med) > 0.0028 && left.mad <= 0.003 && right.mad <= 0.003) {
+              // Tam gecis barini bul (5'li pencere medyani gecisten 1-2 bar once tetiklenebilir)
+              let splitIdx = i;
+              for (let k = Math.max(segStartIdx + 1, i); k < Math.min(pts.length, i + win); k++) {
+                if (Math.abs(pts[k].ratio - right.med) < Math.abs(pts[k].ratio - left.med)) {
+                  splitIdx = k;
+                  break;
+                }
+              }
+              const splitTime = Math.floor((pts[splitIdx - 1].time + pts[splitIdx].time) / 2);
+              const segStartTime = splitPts.length ? splitPts[splitPts.length - 1].endTime : -Infinity;
+              splitPts.push({ startTime: segStartTime, endTime: splitTime, pts: pts.slice(segStartIdx, splitIdx) });
+              segStartIdx = splitIdx;
+              i = splitIdx + win - 1;
+            }
           }
-          if (!ratios.length && !isCandDailyPlus) {
-            for (const b of base) {
+        }
+        const tailStart = splitPts.length ? splitPts[splitPts.length - 1].endTime : -Infinity;
+        splitPts.push({ startTime: tailStart, endTime: Infinity, pts: pts.slice(segStartIdx) });
+
+        const maxAllowedDiff = pair?.maxBasisDiff || 0.05;
+        const segments = [];
+        for (const sp of splitPts) {
+          const st = calcStats(sp.pts);
+          if (st.diff <= strictThresh) {
+            segments.push({ startTime: sp.startTime, endTime: sp.endTime, ratio: 1, diff: st.diff, mad: st.mad, ok: true, shifted: false });
+          } else if (allowBasisShift && st.diff <= maxAllowedDiff && st.mad <= 0.008 && sp.pts.length >= 2) {
+            segments.push({ startTime: sp.startTime, endTime: sp.endTime, ratio: st.med, diff: st.diff, mad: st.mad, ok: true, shifted: true });
+          } else {
+            segments.push({ startTime: sp.startTime, endTime: sp.endTime, ratio: st.med, diff: st.diff, mad: st.mad, ok: false, shifted: false });
+          }
+        }
+        const primary = segments[0];
+        const maxDiff = Math.max(...segments.map(s => s.diff));
+        return { segments, primary, maxDiff };
+      }
+
+      function applyBasisProfileToBars(candidateBars, profile) {
+        if (!profile || !profile.segments?.length) {
+          return { ok: true, bars: candidateBars, diff: 0, ratio: 1, shifted: false };
+        }
+        if (profile.segments.some(s => !s.ok)) {
+          const bad = profile.segments.find(s => !s.ok);
+          return { ok: false, bars: [], diff: bad.diff, ratio: bad.ratio, shifted: false };
+        }
+        const anyShifted = profile.segments.some(s => s.shifted);
+        if (!anyShifted) {
+          return { ok: true, bars: candidateBars, diff: profile.maxDiff, ratio: 1, shifted: false };
+        }
+
+        // Cok-segmentli vade gecislerinde alt dilim (M1/M5) icin tam gecis mumunu +/-1 saat penceresinde yakala
+        const segs = profile.segments.map(s => ({ ...s }));
+        const splitTransitions = new Map();
+        if (segs.length > 1 && candidateBars.length >= 12) {
+          let barStep = Infinity;
+          for (let k = 1; k < Math.min(candidateBars.length, 25); k++) {
+            const d = candidateBars[k].time - candidateBars[k - 1].time;
+            if (d > 0 && d < barStep) barStep = d;
+          }
+          if (Number.isFinite(barStep) && barStep > 0 && barStep < 3600) {
+            for (let sIdx = 1; sIdx < segs.length; sIdx++) {
+              const rPrev = segs[sIdx - 1].shifted ? segs[sIdx - 1].ratio : 1;
+              const rNext = segs[sIdx].shifted ? segs[sIdx].ratio : 1;
+              const expectedCandJump = (rPrev / rNext) - 1;
+              if (Math.abs(expectedCandJump) < 0.0028) continue;
+              const approxT = segs[sIdx].startTime;
+              let bestIdx = -1, bestScore = -Infinity;
+              for (let j = 1; j < candidateBars.length; j++) {
+                const prev = candidateBars[j - 1], cur = candidateBars[j];
+                if (cur.time < approxT - 3600 || cur.time > approxT + 3600) continue;
+                if ((cur.time - prev.time) > 1800) continue;
+                const move = (cur.close - prev.close) / prev.close;
+                const alignedMove = expectedCandJump > 0 ? move : -move;
+                const absExp = Math.abs(expectedCandJump);
+                if (alignedMove >= absExp * 0.55) {
+                  const score = alignedMove - Math.abs(alignedMove - absExp);
+                  if (score > bestScore) { bestScore = score; bestIdx = j; }
+                }
+              }
+              if (bestIdx > 0) {
+                const snapTime = candidateBars[bestIdx].time;
+                segs[sIdx - 1].endTime = snapTime;
+                segs[sIdx].startTime = snapTime;
+                splitTransitions.set(snapTime, rPrev);
+              }
+            }
+          }
+        }
+
+        const scaled = candidateBars.map((b, idx) => {
+          let seg = segs[segs.length - 1];
+          for (let i = 0; i < segs.length; i++) {
+            if (b.time >= segs[i].startTime && b.time < segs[i].endTime) { seg = segs[i]; break; }
+          }
+          if (!seg.shifted || seg.ratio === 1) return b;
+          const r = seg.ratio;
+          let open = b.open * r;
+          let high = b.high * r;
+          let low = b.low * r;
+          const close = b.close * r;
+          const rPrev = splitTransitions.get(b.time);
+          if (rPrev && idx > 0) {
+            const prevScaledClose = candidateBars[idx - 1].close * rPrev;
+            if (Math.abs(b.open * rPrev - prevScaledClose) < Math.abs(open - prevScaledClose)) {
+              open = prevScaledClose;
+              const wasOpenNearLow = Math.abs(b.open - b.low) <= Math.max(1e-6, b.open * 0.0015);
+              if (wasOpenNearLow && low < open) low = Math.min(open, close);
+              const wasOpenNearHigh = Math.abs(b.open - b.high) <= Math.max(1e-6, b.open * 0.0015);
+              if (wasOpenNearHigh && high > open) high = Math.max(open, close);
+            }
+          }
+          high = Math.max(high, open, close);
+          low = Math.min(low, open, close);
+          return { time: b.time, open, high, low, close, volume: b.volume };
+        });
+        const maxShifted = segs.reduce((acc, s) => (s.shifted && s.diff > acc.diff ? s : acc), { diff: 0, ratio: 1 });
+        return { ok: true, bars: scaled, diff: maxShifted.diff, ratio: maxShifted.ratio, shifted: true, profile };
+      }
+
+      function alignAndCheckConsistency(tfBars, candidateBars, candTf, pair, allowBasisShift, cachedBasis, maxStrictDiff = 0.004) {
+        if (!candidateBars?.length) return { ok: true, bars: candidateBars, diff: 0, ratio: 1, shifted: false };
+        const isCandDailyPlus = candTf === 'D1' || candTf === 'W1' || candTf === 'MN1';
+        const intraTfs = ['H1', 'M5', 'M15', 'M30', 'M1', 'H4', 'H2', 'M3'];
+        const points = [];
+
+        const pushPoint = (time, refVal, candVal) => {
+          if (refVal > 0 && candVal > 0) points.push({ time, ratio: refVal / candVal });
+        };
+
+        if (!isCandDailyPlus) {
+          const candH1 = candTf === 'H1' ? candidateBars : aggregateBars(candidateBars, 3600);
+          if (tfBars.H1?.length && candH1.length) {
+            const cMap = new Map(candH1.map(x => [x.time, x]));
+            for (const b of tfBars.H1) {
+              const m = cMap.get(b.time);
+              if (m) pushPoint(b.time, b.close, m.close);
+            }
+          }
+          if (tfBars[candTf]?.length && candTf !== 'H1') {
+            const seen = new Set(points.map(p => p.time));
+            const cMap = new Map(candidateBars.map(c => [c.time, c]));
+            for (const b of tfBars[candTf]) {
+              const m = cMap.get(b.time);
+              if (m && !seen.has(Math.floor(b.time / 3600) * 3600)) pushPoint(b.time, b.close, m.close);
+            }
+          }
+          if (!points.length && tfBars[candTf]?.length) {
+            for (const b of tfBars[candTf]) {
               let best = null, bestDist = 2100;
               for (const c of candidateBars) {
                 const dist = Math.abs(c.time - b.time);
                 if (dist < bestDist) { bestDist = dist; best = c; }
               }
-              if (best) { pushRatio(b.close, best.close); if (ratios.length >= 40) break; }
+              if (best) { pushPoint(b.time, b.close, best.close); if (points.length >= 40) break; }
             }
           }
-        }
-
-        if (!ratios.length && !isCandDailyPlus) {
-          for (const refTf of intraTfs) {
-            const base = tfBars[refTf];
-            if (!base?.length) continue;
-            const bH1 = aggregateBars(base, 3600);
-            const cH1 = aggregateBars(candidateBars, 3600);
-            const cMap = new Map(cH1.map(x => [x.time, x]));
-            for (const b of bH1) {
-              const m = cMap.get(b.time);
-              if (m) { pushRatio(b.close, m.close); if (ratios.length >= 50) break; }
+          if (!points.length) {
+            for (const refTf of intraTfs) {
+              const base = tfBars[refTf];
+              if (!base?.length) continue;
+              const bH1 = aggregateBars(base, 3600);
+              const cMap = new Map(candH1.map(x => [x.time, x]));
+              for (const b of bH1) {
+                const m = cMap.get(b.time);
+                if (m) pushPoint(b.time, b.close, m.close);
+              }
+              if (points.length) break;
             }
-            if (ratios.length) break;
           }
-        }
-
-        if (!ratios.length && tfBars.D1?.length && !isCandDailyPlus) {
-          const d1Map = new Map(tfBars.D1.map(d => [d.time, d]));
-          const candByDay = new Map();
-          for (const c of candidateBars) {
-            const dk = getNyCloseTradingDate(c.time);
-            let arr = candByDay.get(dk);
-            if (!arr) { arr = []; candByDay.set(dk, arr); }
-            arr.push(c);
-          }
-          for (const [dk, arr] of candByDay.entries()) {
-            const d1 = d1Map.get(dk);
-            if (!d1 || arr.length < 4) continue;
-            pushRatio(d1.close, arr[arr.length - 1].close);
-            if (ratios.length >= 25) break;
-          }
-        }
-
-        if (!ratios.length && candTf === 'D1') {
-          for (const refTf of intraTfs) {
-            const base = tfBars[refTf];
-            if (!base?.length) continue;
-            const baseByDay = new Map();
-            for (const b of base) {
-              const dk = getNyCloseTradingDate(b.time);
-              baseByDay.set(dk, b.close);
+          if (!points.length && tfBars.D1?.length) {
+            const d1Map = new Map(tfBars.D1.map(d => [d.time, d]));
+            const candByDay = new Map();
+            for (const c of candidateBars) {
+              const dk = getNyCloseTradingDate(c.time);
+              let arr = candByDay.get(dk);
+              if (!arr) { arr = []; candByDay.set(dk, arr); }
+              arr.push(c);
             }
-            for (const d of candidateBars) {
-              const rClose = baseByDay.get(d.time);
-              if (rClose) { pushRatio(rClose, d.close); if (ratios.length >= 30) break; }
+            for (const [dk, arr] of candByDay.entries()) {
+              const d1 = d1Map.get(dk);
+              if (!d1 || arr.length < 4) continue;
+              pushPoint(arr[arr.length - 1].time, d1.close, arr[arr.length - 1].close);
+              if (points.length >= 25) break;
             }
-            if (ratios.length) break;
           }
-        }
-
-        let ratio = cachedRatio || 1;
-        let diff = 0;
-        let mad = 0;
-
-        if (ratios.length) {
-          const sorted = [...ratios].sort((a, b) => a - b);
-          ratio = sorted[Math.floor(sorted.length / 2)];
-          const devs = sorted.map(r => Math.abs(r - ratio)).sort((a, b) => a - b);
-          mad = devs[Math.floor(devs.length / 2)];
-          diff = Math.abs(1 - ratio);
-        } else if (cachedRatio && cachedRatio !== 1) {
-          ratio = cachedRatio;
-          diff = Math.abs(1 - ratio);
         } else {
-          return { ok: true, bars: candidateBars, diff: 0, ratio: 1, shifted: false };
+          if (tfBars[candTf]?.length) {
+            const cMap = new Map(candidateBars.map(c => [c.time, c]));
+            for (const b of tfBars[candTf]) {
+              const m = cMap.get(b.time);
+              if (m) { pushPoint(b.time, b.close, m.close); if (points.length >= 60) break; }
+            }
+          }
+          if (!points.length && candTf === 'D1') {
+            for (const refTf of intraTfs) {
+              const base = tfBars[refTf];
+              if (!base?.length) continue;
+              const baseByDay = new Map();
+              for (const b of base) baseByDay.set(getNyCloseTradingDate(b.time), b.close);
+              for (const d of candidateBars) {
+                const rClose = baseByDay.get(d.time);
+                if (rClose) { pushPoint(d.time, rClose, d.close); if (points.length >= 30) break; }
+              }
+              if (points.length) break;
+            }
+          }
         }
 
-        if (diff <= maxStrictDiff) {
-          return { ok: true, bars: candidateBars, diff, ratio: 1, shifted: false };
+        // Eger onbellekte tam profil varsa (orn. H1 ustunden vade gecisi dahil hesaplanmissa) ve yeni parca o kapsama sigiyorsa onu koru
+        if (cachedBasis && typeof cachedBasis === 'object' && cachedBasis.segments?.length) {
+          if (points.length <= 2) {
+            return applyBasisProfileToBars(candidateBars, cachedBasis);
+          }
+          const resDiffs = [];
+          const segs = cachedBasis.segments;
+          for (const p of points) {
+            let seg = segs[segs.length - 1];
+            for (let i = 0; i < segs.length; i++) {
+              if (p.time >= segs[i].startTime && p.time < segs[i].endTime) { seg = segs[i]; break; }
+            }
+            if (!seg.ok) { resDiffs.length = 0; break; }
+            const expectedRatio = seg.shifted ? seg.ratio : 1;
+            resDiffs.push(Math.abs(p.ratio - expectedRatio) / p.ratio);
+          }
+          if (resDiffs.length >= 2) {
+            resDiffs.sort((a, b) => a - b);
+            const medResidual = resDiffs[Math.floor(resDiffs.length / 2)];
+            if (medResidual <= 0.0025) {
+              return applyBasisProfileToBars(candidateBars, cachedBasis);
+            }
+          }
         }
 
-        const maxAllowedDiff = pair?.maxBasisDiff || 0.05;
-        if (allowBasisShift && diff <= maxAllowedDiff && mad <= 0.008 && (ratios.length >= 2 || (cachedRatio && cachedRatio !== 1))) {
-          const scaled = candidateBars.map(b => ({
-            time: b.time,
-            open: b.open * ratio,
-            high: b.high * ratio,
-            low: b.low * ratio,
-            close: b.close * ratio,
-            volume: b.volume
-          }));
-          return { ok: true, bars: scaled, diff, ratio, shifted: true };
+        if (points.length >= 2) {
+          const effStrict = (allowBasisShift && !isCandDailyPlus && points.length >= 8) ? Math.min(maxStrictDiff, 0.0006) : maxStrictDiff;
+          const profile = buildBasisProfileFromPoints(points, allowBasisShift, pair, effStrict);
+          if (profile) {
+            if (cachedBasis && typeof cachedBasis === 'object' && cachedBasis.segments?.length > 1 && points.length < 40) {
+              return applyBasisProfileToBars(candidateBars, cachedBasis);
+            }
+            return applyBasisProfileToBars(candidateBars, profile);
+          }
         }
 
-        return { ok: false, bars: [], diff, ratio, shifted: false };
+        if (cachedBasis && typeof cachedBasis === 'object' && cachedBasis.segments?.length) {
+          return applyBasisProfileToBars(candidateBars, cachedBasis);
+        }
+
+        const scalarCached = typeof cachedBasis === 'number' ? cachedBasis : 1;
+        if (scalarCached && scalarCached !== 1) {
+          const diff = Math.abs(1 - scalarCached);
+          const maxAllowedDiff = pair?.maxBasisDiff || 0.05;
+          if (diff <= maxStrictDiff) return { ok: true, bars: candidateBars, diff, ratio: 1, shifted: false };
+          if (allowBasisShift && diff <= maxAllowedDiff) {
+            return {
+              ok: true,
+              bars: candidateBars.map(b => ({ time: b.time, open: b.open * scalarCached, high: b.high * scalarCached, low: b.low * scalarCached, close: b.close * scalarCached, volume: b.volume })),
+              diff, ratio: scalarCached, shifted: true
+            };
+          }
+        }
+
+        return { ok: true, bars: candidateBars, diff: 0, ratio: 1, shifted: false };
       }
 
       function weekdaySecondsBetween(t1, t2) {
@@ -2630,7 +2836,7 @@
         return str;
       }
 
-      async function rawFetchJson(url, timeoutMs, isDirect) {
+      async function rawFetchJson(url, timeoutMs, isDirect, extraHeaders = null) {
         const ctrl = new AbortController();
         state.activeControllers.add(ctrl);
         let timedOut = false;
@@ -2638,9 +2844,14 @@
         const isLocalProxy = typeof url === 'string' && url.startsWith('/api/proxy');
         try {
           const fetchOpts = { signal: ctrl.signal, cache: 'no-store' };
+          const hdrs = {};
           if (isLocalProxy && state.authToken) {
-            fetchOpts.headers = { Authorization: `Bearer ${state.authToken}` };
+            hdrs.Authorization = `Bearer ${state.authToken}`;
           }
+          if (isDirect && extraHeaders && typeof extraHeaders === 'object') {
+            Object.assign(hdrs, extraHeaders);
+          }
+          if (Object.keys(hdrs).length) fetchOpts.headers = hdrs;
           const resp = await fetch(url, fetchOpts);
           const text = await resp.text();
           let parsed = null;
@@ -2653,8 +2864,9 @@
 
           const looksLikeTargetApi = !isProxyOwnError && parsed && typeof parsed === 'object' && (
             'chart' in parsed || 'results' in parsed || 'request_id' in parsed ||
-            'values' in parsed || 'bars' in parsed || 'rates' in parsed || 'quotes' in parsed ||
+            'values' in parsed || 'bars' in parsed || 'series' in parsed || 'rates' in parsed || 'quotes' in parsed ||
             's' in parsed || 'response' in parsed || 'Note' in parsed || 'Information' in parsed ||
+            'ret' in parsed || ('code' in parsed && ('msg' in parsed || 'data' in parsed)) ||
             'Time Series FX (Daily)' in parsed || 'Error Message' in parsed ||
             ('error' in parsed && ('message' in parsed || 'upgrade_url' in parsed || /permission|authorized|invalid/i.test(String(parsed.error || '')))) ||
             ('status' in parsed && ('code' in parsed || 'message' in parsed || 'msg' in parsed)) ||
@@ -2695,22 +2907,24 @@
         }
       }
 
-      async function probeRoutes(host, orderedRoutes, timeoutMs) {
+      async function probeRoutes(host, orderedRoutes, timeoutMs, extraHeaders = null) {
         let lastErr = null;
         for (const route of orderedRoutes) {
           if (state.abortFetch) throw new Error('Durduruldu');
           const waitMs = route.id === 'direct' ? Math.min(timeoutMs, 5500) : (route.id === 'local' ? Math.min(Math.max(timeoutMs, 8000), 10000) : Math.min(timeoutMs, 6000));
           try {
-            const data = await rawFetchJson(route.url, waitMs, route.id === 'direct');
-            state.hostRouteMemory.set(host, route.id);
-            if (host === 'query1.finance.yahoo.com' && !state.hostRouteMemory.has('query2.finance.yahoo.com')) {
-              state.hostRouteMemory.set('query2.finance.yahoo.com', route.id);
+            const data = await rawFetchJson(route.url, waitMs, route.id === 'direct', extraHeaders);
+            if (!extraHeaders) {
+              state.hostRouteMemory.set(host, route.id);
+              if (host === 'query1.finance.yahoo.com' && !state.hostRouteMemory.has('query2.finance.yahoo.com')) {
+                state.hostRouteMemory.set('query2.finance.yahoo.com', route.id);
+              }
             }
             return data;
           } catch (err) {
             if (state.abortFetch || (err.name === 'AbortError' && state.abortFetch)) throw new Error('Durduruldu');
             if (err.isTargetApiError) {
-              state.hostRouteMemory.set(host, route.id);
+              if (!extraHeaders) state.hostRouteMemory.set(host, route.id);
               throw err;
             }
             if (route.id === 'local') {
@@ -2729,9 +2943,12 @@
         throw transportErr;
       }
 
-      async function fetchWithCors(targetUrl, timeoutMs = 6000) {
+      async function fetchWithCors(targetUrl, timeoutMs = 6000, extraHeaders = null) {
         if (state.abortFetch) throw new Error('Durduruldu');
         const host = new URL(targetUrl).hostname;
+        if (extraHeaders && Object.keys(extraHeaders).length > 0) {
+          return await probeRoutes(host, [{ id: 'direct', url: targetUrl }], timeoutMs, extraHeaders);
+        }
         let routes = getCorsRoutes(targetUrl);
         if (!routes.length) {
           state.badProxiesUntil.clear();
@@ -2877,6 +3094,31 @@
         throw lastErr || new Error('Yahoo erişim hatası');
       }
 
+      function repairYahooOpenSpikes(bars, intervalSec) {
+        if (!Array.isArray(bars) || bars.length < 2 || !intervalSec || intervalSec > 3600) return bars;
+        const maxDt = Math.max(1800, intervalSec * 3);
+        for (let i = 1; i < bars.length; i++) {
+          const prev = bars[i - 1];
+          const b = bars[i];
+          const dt = b.time - prev.time;
+          if (dt <= 0 || dt > maxDt) continue;
+          const bodyMove = Math.abs(b.close - prev.close) / prev.close;
+          const openPrevDiff = Math.abs(b.open - prev.close) / prev.close;
+          const openCloseDiff = Math.abs(b.open - b.close) / b.close;
+          const eps = Math.max(1e-6, b.open * 1e-5);
+          const openIsHigh = Math.abs(b.open - b.high) <= eps && b.open > b.close;
+          const openIsLow = Math.abs(b.open - b.low) <= eps && b.open < b.close;
+          if (bodyMove <= 0.006 && openPrevDiff > 0.008 && openCloseDiff > 0.008 && (openIsHigh || openIsLow)) {
+            b.open = prev.close;
+            if (openIsHigh) b.high = Math.max(b.open, b.close);
+            if (openIsLow) b.low = Math.min(b.open, b.close);
+            b.high = Math.max(b.high, b.open, b.close);
+            b.low = Math.min(b.low, b.open, b.close);
+          }
+        }
+        return bars;
+      }
+
       function parseYahooBars(res, minTs, maxTs, isDaily, intervalSec, ticker = '') {
         const tsArr = res.timestamp || [];
         const q = res.indicators?.quote?.[0] || {};
@@ -2915,7 +3157,8 @@
           }
         }
         const sorted = Array.from(map.values()).sort((a, b) => a.time - b.time);
-        return isDaily ? foldSundayIntoMondayD1(sorted) : sorted;
+        if (isDaily) return foldSundayIntoMondayD1(sorted);
+        return repairYahooOpenSpikes(sorted, intervalSec);
       }
 
       async function fetchYahooRange(ticker, tf, gs, ge, onChunkDone) {
@@ -2969,7 +3212,7 @@
           if (onChunkDone) onChunkDone(chunkIdx, chunks.length);
         });
 
-        const out = sanitizeBars(Array.from(map.values()), gs, ge);
+        const out = repairYahooOpenSpikes(sanitizeBars(Array.from(map.values()), gs, ge), sec);
         if (!out.length && lastErr) throw lastErr;
         return out;
       }
@@ -3277,7 +3520,9 @@
           if (vals.length < 4990 || !Number.isFinite(minTs) || minTs >= cursorEnd) break;
           cursorEnd = minTs - 1;
         }
-        return { bars: sanitizeBars(Array.from(map.values()), gs, ge), note };
+        let out = Array.from(map.values());
+        if (tf === 'D1') out = foldSundayIntoMondayD1(out);
+        return { bars: sanitizeBars(out, gs, ge), note };
       }
 
       // 7. MASSIVE (5 istek/dk korumali)
@@ -3729,89 +3974,409 @@
         return { bars: sanitizeBars(out, gs, ge), note: out.length ? 'Frankfurter ECB günlük kapanış kuru (O=H=L=C)' : '' };
       }
 
-      // 13. FINAGE (Ucretsiz plan - Forex, Altin/Gumus & Endeks M1-D1)
-      async function fetchFinageRange(pair, tf, gs, ge, key) {
-        const spec = FINAGE_TF[tf];
-        const fCfg = pair.finage;
-        if (!spec || !fCfg || !fCfg.sym) return { bars: [], note: '' };
-        const [mult, unit, idxTf] = spec;
+      // 13. ALLTICK (Ucretsiz plan - Forex, Altin/Gumus, Endeks & Petrol/Dogalgaz M1-MN1)
+      async function fetchAllTickRange(pair, tf, gs, ge, key) {
+        const klineType = ALLTICK_TF[tf];
+        const candidates = Array.isArray(pair.alltick) ? pair.alltick : (pair.alltick ? [pair.alltick] : []);
+        if (!klineType || !candidates.length) return { bars: [], note: '' };
+
         const map = new Map();
-        const chunkDays = tf === 'M1' ? 7 : ((tf === 'M5' || tf === 'M15' || tf === 'M30') ? 30 : (tf === 'H1' || tf === 'H4' ? 180 : 730));
-        const chunkSec = chunkDays * 86400;
+        const maxChunks = tf === 'M1' ? 24 : 12;
         let note = '';
 
-        for (let cur = gs; cur <= ge && !state.abortFetch; cur += chunkSec) {
-          const next = Math.min(ge, cur + chunkSec - 1);
-          const fromStr = toYMD(new Date(cur * 1000));
-          const toStr = toYMD(new Date(next * 1000));
-          const url = fCfg.kind === 'index'
-            ? `https://api.finage.co.uk/agg/index/${encodeURIComponent(fCfg.sym)}/${encodeURIComponent(idxTf)}/${fromStr}/${toStr}?limit=50000&sort=asc&date_format=ts&apikey=${encodeURIComponent(key)}`
-            : `https://api.finage.co.uk/agg/forex/${encodeURIComponent(fCfg.sym)}/${mult}/${encodeURIComponent(unit)}/${fromStr}/${toStr}?limit=50000&sort=asc&date_format=ts&apikey=${encodeURIComponent(key)}`;
+        for (let cIdx = 0; cIdx < candidates.length && !state.abortFetch; cIdx++) {
+          const sym = candidates[cIdx];
+          let endTs = ge + 1;
+          let symFailedInvalid = false;
 
-          let json = null, errLast = null, rateRetries = 0;
-          for (let att = 0; att < 2; att++) {
-            if (!await waitRateSlot(state.finageTimes, 20, 61000, `${pair.code} ${tf} Finage limiti bekleniyor`)) break;
-            try {
-              state.finageTimes.push(Date.now());
-              json = await fetchWithCors(url, 7000);
-              if (json?.error) {
-                const e = new Error(json.error);
-                if (/permission|plan|subscribe|unauthorized/i.test(json.error)) e.httpStatus = 403;
-                throw e;
+          for (let chunk = 0; chunk < maxChunks && endTs > gs && !state.abortFetch; chunk++) {
+            const payload = {
+              trace: `cfd-${Date.now().toString(36)}-${chunk}`,
+              data: {
+                code: sym,
+                kline_type: klineType,
+                kline_timestamp_end: endTs,
+                query_kline_num: 1000,
+                adjust_type: 0
               }
-              errLast = null;
+            };
+            const url = `https://quote.alltick.io/quote-b-api/kline?token=${encodeURIComponent(key)}&query=${encodeURIComponent(JSON.stringify(payload))}`;
+
+            let json = null, errLast = null, rateRetries = 0;
+            for (let att = 0; att < 2; att++) {
+              if (!await waitRateSlot(state.alltickTimes, 8, 62000, `${pair.code} ${tf} AllTick limiti bekleniyor`)) break;
+              try {
+                state.alltickTimes.push(Date.now());
+                json = await fetchWithCors(url, 7000);
+                const ret = Number(json?.ret);
+                if (ret && ret !== 200) {
+                  const msg = String(json?.msg || `AllTick hata kodu ${ret}`);
+                  const e = new Error(msg);
+                  if (ret === 401 || ret === 403 || /token invalid|unauthorized/i.test(msg)) e.httpStatus = 401;
+                  else if (ret === 429 || /rate limit/i.test(msg)) e.httpStatus = 429;
+                  else if (ret === 600 || /code invalid/i.test(msg)) e.isCodeInvalid = true;
+                  throw e;
+                }
+                errLast = null;
+                break;
+              } catch (e) {
+                errLast = e;
+                if (e.httpStatus === 429 && ++rateRetries <= 1) {
+                  if (!await sleepAbort(62000, `${pair.code} AllTick limit bekleniyor`)) break;
+                  att = -1;
+                  continue;
+                }
+                if (e.httpStatus === 401 || e.httpStatus === 403 || e.isCodeInvalid || e.isTransportError || /token invalid|unauthorized/i.test(e.message || '')) break;
+                await new Promise(r => setTimeout(r, 250));
+              }
+            }
+
+            if (errLast) {
+              if (errLast.isCodeInvalid && cIdx < candidates.length - 1 && !map.size) {
+                symFailedInvalid = true;
+                break;
+              }
+              const raw = String(errLast.message || '');
+              const isAuth = errLast.httpStatus === 401 || errLast.httpStatus === 403 || /token invalid|unauthorized|expired/i.test(raw);
+              const clean = isAuth ? 'AllTick API token geçersiz veya yetkisiz' : humanizeProviderError(raw, 'AllTick');
+              if (!map.size) {
+                const outErr = new Error(clean);
+                if (isAuth || errLast.isTransportError) outErr.disableAlltick = true;
+                throw outErr;
+              }
+              note = clean;
               break;
-            } catch (e) {
-              errLast = e;
-              if (e.httpStatus === 429 && ++rateRetries <= 1) {
-                if (!await sleepAbort(61000, `${pair.code} Finage limit bekleniyor`)) break;
-                att = -1;
-                continue;
+            }
+
+            const rows = Array.isArray(json?.data?.kline_list) ? json.data.kline_list : [];
+            if (!rows.length) break;
+
+            let earliest = Infinity;
+            for (const r of rows) {
+              let time = Number(r.timestamp ?? r.t);
+              if (!Number.isFinite(time)) continue;
+              if (time > 1e12) time = Math.floor(time / 1000);
+              else time = Math.floor(time);
+              if (time < earliest) earliest = time;
+              let barTs = time;
+              if (tf === 'D1') barTs = toBrokerDailyMidnight(time);
+              else if (tf === 'H4') barTs = getNyCloseBucketKey(time, 4);
+              if (barTs >= gs && barTs <= ge) {
+                map.set(barTs, {
+                  time: barTs,
+                  open: Number(r.open_price ?? r.open ?? r.o),
+                  high: Number(r.high_price ?? r.high ?? r.h),
+                  low: Number(r.low_price ?? r.low ?? r.l),
+                  close: Number(r.close_price ?? r.close ?? r.c),
+                  volume: Number(r.volume ?? r.v) || 0
+                });
               }
-              if (e.httpStatus === 401 || e.httpStatus === 403 || e.isTransportError || /permission|plan|invalid|unauthorized/i.test(e.message || '')) break;
-              await new Promise(r => setTimeout(r, 250));
             }
+
+            if (!Number.isFinite(earliest) || earliest <= gs || earliest >= endTs) break;
+            endTs = earliest - 1;
           }
 
-          if (errLast) {
-            const raw = String(errLast.message || '');
-            const isPerm = errLast.httpStatus === 401 || errLast.httpStatus === 403 || /permission|plan|invalid|unauthorized/i.test(raw);
-            const clean = isPerm
-              ? (fCfg.kind === 'index' ? 'Finage ücretsiz planda endeks verisi kısıtlı' : 'Finage API anahtarı geçersiz veya yetkisiz')
-              : humanizeProviderError(raw, 'Finage');
-            if (!map.size) {
-              const outErr = new Error(clean);
-              if (isPerm || errLast.isTransportError) outErr.disableFinage = true;
-              throw outErr;
-            }
-            note = clean;
-            break;
-          }
-
-          const rows = Array.isArray(json?.results) ? json.results : (Array.isArray(json) ? json : []);
-          for (const r of rows) {
-            let time = Number(r.t ?? r.timestamp);
-            if (Number.isFinite(time) && time > 1e12) time = Math.floor(time / 1000);
-            else if (Number.isFinite(time)) time = Math.floor(time);
-            else time = parseTzDateTimeToUtcSec(r.datetime || r.date, 'UTC');
-            if (!Number.isFinite(time)) continue;
-            if (tf === 'D1') time = toBrokerDailyMidnight(time);
-            else if (tf === 'H4') time = getNyCloseBucketKey(time, 4);
-            if (time >= gs && time <= ge) {
-              map.set(time, {
-                time,
-                open: Number(r.o ?? r.open),
-                high: Number(r.h ?? r.high),
-                low: Number(r.l ?? r.low),
-                close: Number(r.c ?? r.close),
-                volume: Number(r.v ?? r.volume) || 0
-              });
-            }
-          }
+          if (!symFailedInvalid) break;
         }
+
         let out = Array.from(map.values());
         if (tf === 'D1') out = foldSundayIntoMondayD1(out);
         return { bars: sanitizeBars(out, gs, ge), note };
+      }
+
+      // 14. ITICK (Ucretsiz plan, dogrudan CORS - Forex, Altin/Gumus & Endeks M1-MN1)
+      async function fetchItickRange(pair, tf, gs, ge, key) {
+        const kType = ITICK_TF[tf];
+        const iCfg = pair.itick;
+        const codes = Array.isArray(iCfg?.codes) ? iCfg.codes : [];
+        if (!kType || !iCfg?.kind || !codes.length) return { bars: [], note: '' };
+
+        const map = new Map();
+        const maxChunks = tf === 'M1' ? 20 : 10;
+        const headers = { accept: 'application/json', token: key };
+        let note = '';
+
+        for (let cIdx = 0; cIdx < codes.length && !state.abortFetch; cIdx++) {
+          const sym = codes[cIdx];
+          let endMs = (ge + 1) * 1000;
+          let tryNextSym = false;
+
+          for (let chunk = 0; chunk < maxChunks && endMs >= gs * 1000 && !state.abortFetch; chunk++) {
+            const url = `https://api.itick.org/${encodeURIComponent(iCfg.kind)}/kline?region=GB&code=${encodeURIComponent(sym)}&kType=${encodeURIComponent(kType)}&limit=500&et=${endMs}`;
+
+            let json = null, errLast = null, rateRetries = 0;
+            for (let att = 0; att < 2; att++) {
+              if (!await waitRateSlot(state.itickTimes, 5, 62000, `${pair.code} ${tf} iTick limiti bekleniyor`)) break;
+              try {
+                state.itickTimes.push(Date.now());
+                json = await fetchWithCors(url, 7500, headers);
+                if (json && 'code' in json && Number(json.code) !== 0) {
+                  const msg = String(json.msg || json.message || `iTick hata kodu ${json.code}`);
+                  const e = new Error(msg);
+                  if (Number(json.code) === 401 || Number(json.code) === 403 || /invalid api key|missing api key|unauthorized/i.test(msg)) e.httpStatus = 401;
+                  else if (Number(json.code) === 429 || /rate|limit|too many/i.test(msg)) e.httpStatus = 429;
+                  else if (/symbol|code|not found/i.test(msg)) e.isCodeInvalid = true;
+                  throw e;
+                }
+                errLast = null;
+                break;
+              } catch (e) {
+                errLast = e;
+                if (e.httpStatus === 429 && ++rateRetries <= 1) {
+                  if (!await sleepAbort(62000, `${pair.code} iTick limit bekleniyor`)) break;
+                  att = -1;
+                  continue;
+                }
+                if (e.httpStatus === 401 || e.httpStatus === 403 || e.isCodeInvalid || e.isTransportError || /invalid api key|missing api key|unauthorized/i.test(e.message || '')) break;
+                await new Promise(r => setTimeout(r, 250));
+              }
+            }
+
+            if (errLast) {
+              if (errLast.isCodeInvalid && cIdx < codes.length - 1 && !map.size) {
+                tryNextSym = true;
+                break;
+              }
+              const raw = String(errLast.message || '');
+              const isAuth = errLast.httpStatus === 401 || errLast.httpStatus === 403 || /invalid api key|missing api key|unauthorized/i.test(raw);
+              const clean = isAuth ? 'iTick API token geçersiz veya yetkisiz' : humanizeProviderError(raw, 'iTick');
+              if (!map.size) {
+                const outErr = new Error(clean);
+                if (isAuth || errLast.isTransportError) outErr.disableItick = true;
+                throw outErr;
+              }
+              note = clean;
+              break;
+            }
+
+            const rows = Array.isArray(json?.data) ? json.data : [];
+            if (!rows.length) {
+              if (chunk === 0 && cIdx < codes.length - 1) tryNextSym = true;
+              break;
+            }
+
+            let earliestMs = Infinity;
+            for (const r of rows) {
+              let rawT = Number(r.t ?? r.timestamp);
+              if (!Number.isFinite(rawT)) continue;
+              const tMs = rawT > 1e12 ? rawT : rawT * 1000;
+              if (tMs < earliestMs) earliestMs = tMs;
+              let time = Math.floor(tMs / 1000);
+              if (tf === 'D1') time = toBrokerDailyMidnight(time);
+              if (time >= gs && time <= ge) {
+                map.set(time, {
+                  time,
+                  open: Number(r.o ?? r.open),
+                  high: Number(r.h ?? r.high),
+                  low: Number(r.l ?? r.low),
+                  close: Number(r.c ?? r.close),
+                  volume: Number(r.v ?? r.volume) || 0
+                });
+              }
+            }
+
+            if (!Number.isFinite(earliestMs) || earliestMs <= gs * 1000 || earliestMs >= endMs) break;
+            endMs = earliestMs - 1;
+          }
+
+          if (!tryNextSym) break;
+        }
+
+        let out = Array.from(map.values());
+        if (tf === 'D1') out = foldSundayIntoMondayD1(out);
+        return { bars: sanitizeBars(out, gs, ge), note };
+      }
+
+      // 15. INSIGHTSENTRY (Ucretsiz plan, dogrudan CORS, tek istekte 30.000 mum - 15 Parite M1-MN1)
+      function normalizeInsightToken(key) {
+        return String(key || '').trim().replace(/^Bearer\s+/i, '').trim();
+      }
+
+      async function searchInsightSentrySymbols(queryStr, token, typeFilter = '') {
+        if (!queryStr || !token) return [];
+        if (!await waitRateSlot(state.insightTimes, 5, 62000, `${queryStr} InsightSentry arama limiti bekleniyor`)) return [];
+        const qs = new URLSearchParams({ query: queryStr });
+        if (typeFilter) qs.set('type', typeFilter);
+        const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+        state.insightTimes.push(Date.now());
+        const json = await fetchWithCors(`https://api.insightsentry.com/v3/symbols/search?${qs.toString()}`, 8000, headers);
+        const syms = Array.isArray(json?.symbols) ? json.symbols : [];
+        return syms.map(s => String(s?.code || '').trim()).filter(Boolean);
+      }
+
+      async function fetchInsightSentrySeries(sym, tf, gs, ge, token, label) {
+        const tfSpec = INSIGHT_TF[tf];
+        if (!tfSpec) return null;
+        const [barType, barInterval] = tfSpec;
+        const tfSec = TF_SEC[tf] || 60;
+        const nowSec = Math.floor(Date.now() / 1000);
+        const estBars = Math.ceil(Math.max(1, nowSec - gs) / tfSec) + 150;
+        const dp = Math.min(30000, Math.max(500, estBars));
+        const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+        const url = `https://api.insightsentry.com/v3/symbols/${encodeURIComponent(sym)}/series?bar_type=${encodeURIComponent(barType)}&bar_interval=${barInterval}&extended=true&dp=${dp}`;
+
+        let rateRetries = 0;
+        let pendingRetries = 0;
+        for (let att = 0; att < 2 && !state.abortFetch; att++) {
+          if (!await waitRateSlot(state.insightTimes, 5, 62000, `${label} InsightSentry limiti bekleniyor`)) break;
+          try {
+            state.insightTimes.push(Date.now());
+            const json = await fetchWithCors(url, 11000, headers);
+            if (json?.error) {
+              const msg = String(json.message || json.error);
+              const err = new Error(msg);
+              if (/unauthor|invalid.*token|expired|forbidden|401|403/i.test(msg)) err.httpStatus = 401;
+              else if (/rate|limit|too many|quota|429/i.test(msg)) err.httpStatus = 429;
+              else if (/not found|invalid.*symbol|unknown symbol|unsupported|no data/i.test(msg)) err.isSymbolInvalid = true;
+              else if (/pending|processing|archive/i.test(msg)) err.isPending = true;
+              throw err;
+            }
+            if (!Array.isArray(json?.series) && json?.message && /pending|processing/i.test(String(json.message))) {
+              const err = new Error(json.message);
+              err.isPending = true;
+              throw err;
+            }
+            return json;
+          } catch (e) {
+            if (e.isPending && ++pendingRetries <= 1) {
+              if (!await sleepAbort(1800, `${label} InsightSentry arşivi hazırlanıyor`)) break;
+              att = -1;
+              continue;
+            }
+            if (e.httpStatus === 429 && ++rateRetries <= 1) {
+              if (!await sleepAbort(62000, `${label} InsightSentry limit bekleniyor`)) break;
+              att = -1;
+              continue;
+            }
+            const raw = String(e.message || '');
+            if (e.httpStatus === 400 || e.httpStatus === 404 || /symbol|not found|invalid.*code|no data/i.test(raw)) {
+              e.isSymbolInvalid = true;
+            }
+            if (e.httpStatus === 401 || e.httpStatus === 403 || e.isSymbolInvalid || e.isTransportError) throw e;
+            if (att === 1) throw e;
+            await new Promise(r => setTimeout(r, 300));
+          }
+        }
+        return null;
+      }
+
+      function parseInsightSentrySeries(rows, tf, gs, ge) {
+        if (tf === 'D1') {
+          const rawOut = [];
+          for (const r of rows) {
+            const rawT = Number(r?.time);
+            if (!Number.isFinite(rawT)) continue;
+            const time = rawT > 1e12 ? Math.floor(rawT / 1000) : Math.floor(rawT);
+            if (time < gs - 86400 || time > ge + 86400) continue;
+            const close = Number(r.close);
+            if (!Number.isFinite(close) || close <= 0) continue;
+            const open = r.open != null && Number.isFinite(Number(r.open)) ? Number(r.open) : close;
+            const high = r.high != null && Number.isFinite(Number(r.high)) ? Number(r.high) : Math.max(open, close);
+            const low = r.low != null && Number.isFinite(Number(r.low)) ? Number(r.low) : Math.min(open, close);
+            const volume = Number(r.volume) || 0;
+            rawOut.push({ time, open, high, low, close, volume });
+          }
+          return sanitizeBars(foldSundayIntoMondayD1(rawOut), gs, ge);
+        }
+        const map = new Map();
+        for (const r of rows) {
+          const rawT = Number(r?.time);
+          if (!Number.isFinite(rawT)) continue;
+          let time = rawT > 1e12 ? Math.floor(rawT / 1000) : Math.floor(rawT);
+          if (tf === 'H4') time = getNyCloseBucketKey(time, 4);
+          else if (tf === 'W1') time = getWeekMondayKey(time);
+          else if (tf === 'MN1') time = getMonthFirstKey(time);
+          if (time < gs || time > ge) continue;
+
+          const close = Number(r.close);
+          if (!Number.isFinite(close) || close <= 0) continue;
+          const open = r.open != null && Number.isFinite(Number(r.open)) ? Number(r.open) : close;
+          const high = r.high != null && Number.isFinite(Number(r.high)) ? Number(r.high) : Math.max(open, close);
+          const low = r.low != null && Number.isFinite(Number(r.low)) ? Number(r.low) : Math.min(open, close);
+          const volume = Number(r.volume) || 0;
+          const prev = map.get(time);
+          if (!prev) {
+            map.set(time, { time, open, high, low, close, volume });
+          } else {
+            map.set(time, {
+              time,
+              open: prev.open,
+              high: Math.max(prev.high, high),
+              low: Math.min(prev.low, low),
+              close,
+              volume: (prev.volume || 0) + volume
+            });
+          }
+        }
+        return sanitizeBars(Array.from(map.values()), gs, ge);
+      }
+
+      async function fetchInsightSentryRange(pair, tf, gs, ge, key) {
+        if (!INSIGHT_TF[tf] || !pair?.insight) return { bars: [], note: '' };
+        const token = normalizeInsightToken(key);
+        if (!token) {
+          const outErr = new Error('InsightSentry API token boş');
+          outErr.disableInsight = true;
+          throw outErr;
+        }
+
+        const cachedSym = state.insightSymCache.get(pair.code);
+        const staticCandidates = Array.isArray(pair.insight.syms) ? pair.insight.syms : [];
+        const tried = new Set();
+        const queue = [...(cachedSym ? [cachedSym] : []), ...staticCandidates].filter(s => {
+          if (!s || tried.has(s)) return false;
+          tried.add(s);
+          return true;
+        });
+
+        let searchLoaded = false;
+        let lastErr = null;
+        for (let idx = 0; idx < queue.length && !state.abortFetch; idx++) {
+          const sym = queue[idx];
+          try {
+            const json = await fetchInsightSentrySeries(sym, tf, gs, ge, token, `${pair.code} ${tf}`);
+            const rows = Array.isArray(json?.series) ? json.series : [];
+            if (rows.length > 0) {
+              state.insightSymCache.set(pair.code, sym);
+              const bars = parseInsightSentrySeries(rows, tf, gs, ge);
+              if (bars.length > 0) {
+                return { bars, note: '' };
+              }
+              return { bars: [], note: `InsightSentry (${sym}) seçili aralıkta mum döndürmedi` };
+            }
+          } catch (e) {
+            lastErr = e;
+            const raw = String(e.message || '');
+            const isAuth = e.httpStatus === 401 || e.httpStatus === 403 || /unauthor|invalid.*token|expired|forbidden/i.test(raw);
+            if (isAuth || e.isTransportError) {
+              const outErr = new Error(isAuth ? 'InsightSentry API token geçersiz veya yetkisiz' : humanizeProviderError(raw, 'InsightSentry'));
+              outErr.disableInsight = true;
+              throw outErr;
+            }
+            if (!e.isSymbolInvalid && idx === queue.length - 1) {
+              throw new Error(humanizeProviderError(raw, 'InsightSentry'));
+            }
+          }
+
+          if (idx === queue.length - 1 && !searchLoaded && pair.insight.q && !state.abortFetch) {
+            searchLoaded = true;
+            try {
+              const found = await searchInsightSentrySymbols(pair.insight.q, token);
+              for (const fSym of found.slice(0, 3)) {
+                if (!tried.has(fSym)) {
+                  tried.add(fSym);
+                  queue.push(fSym);
+                }
+              }
+            } catch (_) {}
+          }
+        }
+
+        if (lastErr && !lastErr.isSymbolInvalid) {
+          throw new Error(humanizeProviderError(lastErr.message, 'InsightSentry'));
+        }
+        return { bars: [], note: lastErr ? humanizeProviderError(lastErr.message, 'InsightSentry') : '' };
       }
 
       // 14. FAWAZAHMED0 CURRENCY CDN (Anahtarsiz, CORS acik jsDelivr D1 FX & Altin/Gumus Son Yedek)
@@ -3853,13 +4418,13 @@
 
       // Turetme: M1->M3/M5, M5->M15/M30, M15->M30, H1->H2/H4/D1(NY Close), D1->W1/MN1
       function applyDerivations(tfBars, tfSources, tfNotes, reqStart, reqEnd, pair) {
-        const deriveFrom = (target, src, builder, upgradeExisting = false) => {
+        const deriveFrom = (target, src, builder, upgradeExisting = false, fillMissingInterior = false) => {
           if (!tfBars[src]?.length) return;
-          const derived = builder(tfBars[src]);
+          let derived = builder(tfBars[src]);
           if (!derived.length) return;
           const hadAny = (tfBars[target]?.length || 0) > 0;
           const gaps = computeMissingRanges(tfBars[target], target, reqStart, reqEnd, false);
-          if (!hadAny || gaps.length > 0 || upgradeExisting) {
+          if (!hadAny || gaps.length > 0 || upgradeExisting || fillMissingInterior) {
             if (hadAny) {
               const chk = alignAndCheckConsistency(tfBars, derived, target, pair, false, 1, 0.04);
               if (!chk.ok) return;
@@ -3903,6 +4468,11 @@
                 for (const s of (tfSources[src] || [])) tfSources[target].add(`${s} (${src}→${target})`);
               }
             } else {
+              if (fillMissingInterior && !gaps.length && hadAny && tfBars[src].length && derived.length > 2) {
+                const srcFirst = tfBars[src][0].time;
+                const tSec = TF_SEC[target] || 3600;
+                derived = derived.filter((d, idx) => !(idx === 0 && srcFirst > d.time) && !(idx === derived.length - 1 && tfBars[target][tfBars[target].length - 1].time > d.time + tSec));
+              }
               tfBars[target] = mergeBars(tfBars[target], derived);
               if (tfBars[target].length > beforeLen || tfBars[target].some(b => !beforeSet.has(b.time))) {
                 if (!tfSources[target]) tfSources[target] = new Set();
@@ -3917,11 +4487,11 @@
 
         deriveFrom('M3', 'M1', b => aggregateBars(b, 180));
         deriveFrom('M5', 'M1', b => aggregateBars(b, 300));
-        deriveFrom('M15', 'M5', b => aggregateBars(b, 900));
-        deriveFrom('M30', 'M5', b => aggregateBars(b, 1800));
-        deriveFrom('M30', 'M15', b => aggregateBars(b, 1800));
-        deriveFrom('H1', 'M30', b => aggregateBars(b, 3600));
-        deriveFrom('H1', 'M15', b => aggregateBars(b, 3600));
+        deriveFrom('M15', 'M5', b => aggregateBars(b, 900), false, true);
+        deriveFrom('M30', 'M5', b => aggregateBars(b, 1800), false, true);
+        deriveFrom('M30', 'M15', b => aggregateBars(b, 1800), false, true);
+        deriveFrom('H1', 'M30', b => aggregateBars(b, 3600), false, true);
+        deriveFrom('H1', 'M15', b => aggregateBars(b, 3600), false, true);
         deriveFrom('H2', 'H1', b => aggregateBars(b, 7200).map(x => ({ ...x, _isFullDay: true })), true);
         deriveFrom('H4', 'H1', b => aggregateBars(b, 14400).map(x => ({ ...x, _isFullDay: true })), true);
         deriveFrom('H4', 'H2', b => aggregateBars(b, 14400));
@@ -3986,8 +4556,12 @@
               addDiagNote(tf, msg, sourceLabel);
               return { accepted: false, count: 0 };
             }
-            if (check.shifted) {
+            if (check.profile) {
+              basisCache.set(providerId, check.profile);
+            } else if (check.shifted) {
               basisCache.set(providerId, check.ratio);
+            }
+            if (check.shifted) {
               finalBars = check.bars;
               extraNote = `Baz farkı %${(check.diff * 100).toFixed(2)} ana fiyata hizalandı`;
             }
@@ -4067,6 +4641,24 @@
           let transportFails = 0, reachable = false, yahooDead = false;
           const yahooTfs = allowedTfs || ['D1', 'H1', 'M5', 'M1'];
           const addedTfs = new Set();
+
+          // Vadeli kontrat <-> Spot ortusme baz profilini paralel veri cekimi baslamadan once H1 uzerinden sabitle (race condition ve vade gecisi sapmasini onler)
+          if ((isFuturesSource || baseIsFutures) && baseProviderId && providerId !== baseProviderId && !basisCache.has(providerId) && !state.abortFetch) {
+            const h1Ref = tfBars.H1;
+            if (h1Ref?.length >= 4) {
+              const calStart = Math.max(reqStart - 3600, h1Ref[0].time - 3600);
+              const calEnd = Math.min(reqEnd, h1Ref[h1Ref.length - 1].time + 3600);
+              if (calEnd > calStart && calEnd > limH1) {
+                try {
+                  const calBars = await fetchYahooRange(ticker, 'H1', Math.max(calStart, limH1), calEnd);
+                  if (calBars.length) {
+                    const chk = alignAndCheckConsistency(tfBars, calBars, 'H1', pair, true, null);
+                    if (chk.ok && chk.profile) basisCache.set(providerId, chk.profile);
+                  }
+                } catch (_) {}
+              }
+            }
+          }
 
           await runPool(yahooTfs, 3, async tf => {
             if (state.abortFetch || yahooDead) return;
@@ -4154,15 +4746,17 @@
         }
         setProgress(48, `${pair.code} • Ek ücretsiz API kaynakları kontrol ediliyor...`);
 
-        // ADIM 3: YEDEK 24/5 KAYNAKLAR (TraderMade → Finnhub → Tiingo → TwelveData → Massive → FCS → Finage → AlphaVantage → EODHD → FMP → Frankfurter → Currency CDN)
+        // ADIM 3: YEDEK 24/5 KAYNAKLAR (InsightSentry → TraderMade → Finnhub → Tiingo → TwelveData → Massive → FCS → AllTick → iTick → AlphaVantage → EODHD → FMP → Frankfurter → Currency CDN)
         const providers = [
+          { id: 'insightsentry', label: 'InsightSentry', hasKey: !!cfg.insight, sym: pair.insight, tfs: ['D1', 'H1', 'M5', 'M3', 'M1'], conc: 1 },
           { id: 'tradermade', label: 'TraderMade', hasKey: !!cfg.tm, sym: pair.tm, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 2 },
           { id: 'finnhub', label: 'Finnhub', hasKey: !!cfg.finnhub, sym: pair.finnhub, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 2 },
           { id: 'tiingo', label: 'Tiingo FX', hasKey: !!cfg.tiingo, sym: pair.tiingo, tfs: ['D1', 'H1', 'M1', 'M5'], conc: 2 },
           { id: 'twelvedata', label: 'Twelve Data', hasKey: !!cfg.td, sym: pair.td, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 1 },
           { id: 'massive', label: 'Massive', hasKey: !!cfg.massive, sym: pair.massive, tfs: ['D1', 'W1', 'MN1', 'H4', 'H1', 'M5', 'M1'], conc: 1 },
           { id: 'fcs', label: 'FCS API', hasKey: !!cfg.fcs, sym: pair.fcs, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 1 },
-          { id: 'finage', label: 'Finage', hasKey: !!cfg.finage, sym: pair.finage, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 2 },
+          { id: 'alltick', label: 'AllTick', hasKey: !!cfg.alltick, sym: pair.alltick, tfs: ['D1', 'H4', 'H1', 'M5', 'M1'], conc: 1 },
+          { id: 'itick', label: 'iTick', hasKey: !!cfg.itick, sym: pair.itick, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 1 },
           { id: 'av', label: 'Alpha Vantage', hasKey: !!cfg.av, sym: pair.av, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 1 },
           { id: 'eodhd', label: 'EODHD', hasKey: !!cfg.eodhd, sym: pair.eodhd, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 2 },
           { id: 'fmp', label: 'FMP', hasKey: !!cfg.fmp, sym: pair.fmp, tfs: ['D1', 'H1', 'M5', 'M1'], conc: 2 },
@@ -4206,13 +4800,15 @@
               try {
                 const effGe = toDailyGe(tf, ge);
                 let res = { bars: [], note: '' };
-                if (prov.id === 'tradermade') res = await fetchTraderMadeRange(pair, tf, gs, effGe, cfg.tm);
+                if (prov.id === 'insightsentry') res = await fetchInsightSentryRange(pair, tf, gs, effGe, cfg.insight);
+                else if (prov.id === 'tradermade') res = await fetchTraderMadeRange(pair, tf, gs, effGe, cfg.tm);
                 else if (prov.id === 'finnhub') res = await fetchFinnhubRange(pair, tf, gs, effGe, cfg.finnhub);
                 else if (prov.id === 'tiingo') res = await fetchTiingoRange(pair, tf, gs, effGe, cfg.tiingo);
                 else if (prov.id === 'twelvedata') res = await fetchTdRange(pair, tf, gs, effGe, cfg.td);
                 else if (prov.id === 'massive') res = await fetchMassiveRange(pair, tf, gs, effGe, cfg.massive);
                 else if (prov.id === 'fcs') res = await fetchFcsRange(pair, tf, gs, effGe, cfg.fcs);
-                else if (prov.id === 'finage') res = await fetchFinageRange(pair, tf, gs, effGe, cfg.finage);
+                else if (prov.id === 'alltick') res = await fetchAllTickRange(pair, tf, gs, effGe, cfg.alltick);
+                else if (prov.id === 'itick') res = await fetchItickRange(pair, tf, gs, effGe, cfg.itick);
                 else if (prov.id === 'av') res = await fetchAlphaVantageRange(pair, tf, gs, effGe, cfg.av);
                 else if (prov.id === 'eodhd') res = await fetchEodhdRange(pair, tf, gs, effGe, cfg.eodhd);
                 else if (prov.id === 'fmp') res = await fetchFmpRange(pair, tf, gs, effGe, cfg.fmp);
@@ -4228,6 +4824,7 @@
                 const cleanErr = humanizeProviderError(e.message, prov.label);
                 addLog(pair.code, prov.label, tf, `${shortDate(gs)}–${shortDate(ge)}`, 0, cleanErr, 'err');
                 addDiagNote(tf, cleanErr);
+                if (e.disableInsight) disabled.insightsentry = cleanErr;
                 if (e.disableTm) disabled.tradermade = cleanErr;
                 if (e.disableTmMinute) {
                   tmMinuteBlocked = true;
@@ -4243,7 +4840,8 @@
                 if (e.disableMassive) disabled.massive = cleanErr;
                 if (e.disableFcs) disabled.fcs = cleanErr;
                 if (e.disableFcsIndex) { fcsIndexBlocked = true; }
-                if (e.disableFinage) disabled.finage = cleanErr;
+                if (e.disableAlltick) disabled.alltick = cleanErr;
+                if (e.disableItick) disabled.itick = cleanErr;
                 if (e.disableAv) disabled.av = cleanErr;
                 if (e.disableEodhd) disabled.eodhd = cleanErr;
                 if (e.disableFmp) disabled.fmp = cleanErr;
@@ -4386,13 +4984,44 @@
       function buildPropJournalTfBars(tfBars, opts = {}) {
         const { onlyExisting = false } = opts;
         const out = {};
+        let hasWeekendDaytime = false;
         for (const tf of ALL_TF) {
           const cleaned = sanitizeBars(tfBars[tf] || []);
           out[tf] = tf === 'D1' && cleaned.length ? foldSundayIntoMondayD1(cleaned) : cleaned;
+          if (!hasWeekendDaytime && INTRADAY_TFS.has(tf)) {
+            for (let i = 0; i < cleaned.length; i++) {
+              const d = new Date(cleaned[i].time * 1000);
+              const wd = d.getUTCDay();
+              const hr = d.getUTCHours();
+              if ((wd === 6 && hr >= 4) || (wd === 0 && hr >= 4 && hr < 20)) {
+                hasWeekendDaytime = true;
+                break;
+              }
+            }
+          }
         }
 
+        // 24/5 CFD/Forex/Endeks verisinde Pazar aksami piyasa acilisini (20:00Z+) sahte Pazar D1 mumu yapma; Pazartesi D1 ve yeni W1/MN1 kovasina katla
+        const getD1Key = timeSec => {
+          const dayMid = Math.floor(timeSec / 86400) * 86400;
+          if (hasWeekendDaytime) return dayMid;
+          const d = new Date(timeSec * 1000);
+          const wd = d.getUTCDay();
+          const hr = d.getUTCHours();
+          if (wd === 0 && hr >= 20) return dayMid + 86400;
+          if (wd === 6 && hr < 4) return dayMid - 86400;
+          return dayMid;
+        };
+
+        const getBucketKeyForTf = (timeSec, tf) => {
+          if (tf === 'D1') return getD1Key(timeSec);
+          if (tf === 'W1') return getWeekMondayKey(getD1Key(timeSec));
+          if (tf === 'MN1') return getMonthFirstKey(getD1Key(timeSec));
+          return getPropJournalBucketStartSec(timeSec, tf);
+        };
+
         // Prop Journal reconcileRpMultiTfCandles ile birebir ayni kova hiyerarsisi:
-        // M3..H4 saf UTC epoch kovalari, D1 UTC 00:00Z, W1 Pazartesi 00:00Z, MN1 Ay 1 00:00Z
+        // M3..H4 saf UTC epoch kovalari, D1 hafta ici UTC 00:00Z, W1 Pazartesi 00:00Z, MN1 Ay 1 00:00Z
         const childSources = {
           M3: ['M1'],
           M5: ['M1'],
@@ -4426,8 +5055,8 @@
 
           const srcFirstTime = srcList[0].time;
           const srcLastTime = srcList[srcList.length - 1].time;
-          const firstBStart = getPropJournalBucketStartSec(srcFirstTime, tf);
-          const lastBStart = getPropJournalBucketStartSec(srcLastTime, tf);
+          const firstBStart = getBucketKeyForTf(srcFirstTime, tf);
+          const lastBStart = getBucketKeyForTf(srcLastTime, tf);
           const origLastTime = orig.length ? orig[orig.length - 1].time : 0;
           const srcPartials = partialBuckets[srcTf];
           const firstBoundaryIncomplete = Boolean(
@@ -4442,7 +5071,7 @@
           const agg = new Map();
           for (let i = 0; i < srcList.length; i++) {
             const sc = srcList[i];
-            const bStart = getPropJournalBucketStartSec(sc.time, tf);
+            const bStart = getBucketKeyForTf(sc.time, tf);
             let cur = agg.get(bStart);
             if (!cur) {
               agg.set(bStart, { time: bStart, open: sc.open, high: sc.high, low: sc.low, close: sc.close, volume: sc.volume || 0 });
@@ -5463,14 +6092,54 @@
         throw new Error(lastErr || 'FCS API doğrulanamadı');
       });
 
-      bindKeyControls('finageKey', STORE.finage, 'finageMsg', async key => {
-        const from = toYMD(new Date(Date.now() - 10 * 86400000));
-        const to = toYMD(new Date());
-        const json = await fetchWithCors(`https://api.finage.co.uk/agg/forex/EURUSD/1/day/${from}/${to}?limit=10&sort=asc&date_format=ts&apikey=${encodeURIComponent(key)}`, 7000);
-        if (json?.error) throw new Error(json.error);
-        const rows = Array.isArray(json?.results) ? json.results : (Array.isArray(json) ? json : []);
-        if (!rows.length) throw new Error('Veri alınamadı veya yetkisiz anahtar');
-        return `Başarılı: Finage doğrulandı (${rows.length} örnek bar).`;
+      bindKeyControls('alltickKey', STORE.alltick, 'alltickMsg', async key => {
+        const payload = {
+          trace: `test-${Date.now().toString(36)}`,
+          data: { code: 'EURUSD', kline_type: 8, kline_timestamp_end: 0, query_kline_num: 5, adjust_type: 0 }
+        };
+        const json = await fetchWithCors(`https://quote.alltick.io/quote-b-api/kline?token=${encodeURIComponent(key)}&query=${encodeURIComponent(JSON.stringify(payload))}`, 7000);
+        if (Number(json?.ret) !== 200) throw new Error(json?.msg || `AllTick hata kodu ${json?.ret || '?'}`);
+        const rows = Array.isArray(json?.data?.kline_list) ? json.data.kline_list : [];
+        if (!rows.length) throw new Error('Veri alınamadı veya yetkisiz token');
+        return `Başarılı: AllTick doğrulandı (${rows.length} örnek bar).`;
+      });
+
+      bindKeyControls('insightKey', STORE.insight, 'insightMsg', async key => {
+        const token = normalizeInsightToken(key);
+        if (!token) throw new Error('InsightSentry token boş');
+        const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+        const candidates = ['OANDA:EURUSD', 'FX:EURUSD', 'PEPPERSTONE:EURUSD'];
+        let lastErr = '';
+        for (const sym of candidates) {
+          try {
+            const json = await fetchWithCors(`https://api.insightsentry.com/v3/symbols/${encodeURIComponent(sym)}/series?bar_type=day&bar_interval=1&dp=5`, 8000, headers);
+            if (json?.error) throw new Error(json.message || json.error);
+            const rows = Array.isArray(json?.series) ? json.series : [];
+            if (rows.length > 0) {
+              return `Başarılı: InsightSentry doğrulandı (${sym} • ${rows.length} örnek bar • Doğrudan CORS).`;
+            }
+          } catch (e) {
+            lastErr = e.message || lastErr;
+            if (e.httpStatus === 401 || e.httpStatus === 403 || /unauthor|invalid.*token|expired|forbidden/i.test(lastErr)) throw e;
+          }
+        }
+        const searchSyms = await searchInsightSentrySymbols('EURUSD', token, 'forex');
+        if (searchSyms.length) {
+          const json = await fetchWithCors(`https://api.insightsentry.com/v3/symbols/${encodeURIComponent(searchSyms[0])}/series?bar_type=day&bar_interval=1&dp=5`, 8000, headers);
+          const rows = Array.isArray(json?.series) ? json.series : [];
+          if (rows.length > 0) {
+            return `Başarılı: InsightSentry doğrulandı (${searchSyms[0]} • ${rows.length} örnek bar • Doğrudan CORS).`;
+          }
+        }
+        throw new Error(lastErr || 'Veri alınamadı veya yetkisiz token');
+      });
+
+      bindKeyControls('itickKey', STORE.itick, 'itickMsg', async key => {
+        const json = await fetchWithCors('https://api.itick.org/forex/kline?region=GB&code=EURUSD&kType=8&limit=5', 7500, { accept: 'application/json', token: key });
+        if (json && 'code' in json && Number(json.code) !== 0) throw new Error(json.msg || json.message || `iTick hata kodu ${json.code}`);
+        const rows = Array.isArray(json?.data) ? json.data : [];
+        if (!rows.length) throw new Error('Veri alınamadı veya yetkisiz token');
+        return `Başarılı: iTick doğrulandı (${rows.length} örnek bar • Doğrudan CORS).`;
       });
 
       bindKeyControls('avKey', STORE.av, 'avMsg', async key => {
@@ -5559,13 +6228,15 @@
       $('testAllKeysBtn').addEventListener('click', async () => {
         const btn = $('testAllKeysBtn');
         const pairs = [
+          ['insightKey', 'insightTestBtn', 'insightMsg'],
           ['tmKey', 'tmTestBtn', 'tmMsg'],
           ['finnhubKey', 'finnhubTestBtn', 'finnhubMsg'],
           ['tiingoKey', 'tiingoTestBtn', 'tiingoMsg'],
           ['tdKey', 'tdTestBtn', 'tdMsg'],
           ['massiveKey', 'massiveTestBtn', 'massiveMsg'],
           ['fcsKey', 'fcsTestBtn', 'fcsMsg'],
-          ['finageKey', 'finageTestBtn', 'finageMsg'],
+          ['alltickKey', 'alltickTestBtn', 'alltickMsg'],
+          ['itickKey', 'itickTestBtn', 'itickMsg'],
           ['avKey', 'avTestBtn', 'avMsg'],
           ['eodhdKey', 'eodhdTestBtn', 'eodhdMsg'],
           ['fmpKey', 'fmpTestBtn', 'fmpMsg']
@@ -5601,12 +6272,14 @@
 
       $('resetAllSettingsBtn').addEventListener('click', () => {
         Object.values(STORE).forEach(k => safeDel(k));
+        safeDel('cfd_key_finage');
         state.hostRouteMemory.clear();
         state.badProxiesUntil.clear();
+        state.insightSymCache.clear();
         state.fcsBase = '';
         state.fcsIndexVerified = null;
         state.soundEnabled = true;
-        ['tmMsg', 'finnhubMsg', 'tiingoMsg', 'tdMsg', 'massiveMsg', 'fcsMsg', 'finageMsg', 'avMsg', 'eodhdMsg', 'fmpMsg', 'proxyMsg'].forEach(id => { $(id).textContent = ''; });
+        ['insightMsg', 'tmMsg', 'finnhubMsg', 'tiingoMsg', 'tdMsg', 'massiveMsg', 'fcsMsg', 'alltickMsg', 'itickMsg', 'avMsg', 'eodhdMsg', 'fmpMsg', 'proxyMsg'].forEach(id => { $(id).textContent = ''; });
         refreshSoundUi();
         refreshSettingsUi();
       });
