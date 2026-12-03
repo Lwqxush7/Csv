@@ -140,10 +140,76 @@ function verifyToken(token, expectedStage = 'session') {
   return payload;
 }
 
-function extractBearerToken(req) {
+export function parseCookies(cookieHeader) {
+  const out = {};
+  for (const part of String(cookieHeader || '').split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (!k) continue;
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function isRequestHttps(req) {
+  const xfProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return Boolean(req.secure || xfProto === 'https');
+}
+
+function setSessionCookie(req, res, token) {
+  const https = isRequestHttps(req);
+  res.cookie('pj_session', token, {
+    httpOnly: true,
+    secure: https,
+    sameSite: https ? 'none' : 'lax',
+    ...(https ? { partitioned: true } : {}),
+    path: '/',
+    maxAge: SESSION_TTL_SEC * 1000
+  });
+}
+
+function clearSessionCookie(req, res) {
+  const https = isRequestHttps(req);
+  res.clearCookie('pj_session', {
+    httpOnly: true,
+    secure: https,
+    sameSite: https ? 'none' : 'lax',
+    ...(https ? { partitioned: true } : {}),
+    path: '/'
+  });
+}
+
+function isTrustedCookieOrigin(req) {
+  if (String(req.headers['x-requested-with'] || '').trim() === 'CFDDataCenter') return true;
+  const origin = String(req.headers.origin || '').trim().toLowerCase();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+}
+
+function extractAuthCredentials(req) {
   const header = String(req.headers.authorization || '').trim();
-  if (!header.toLowerCase().startsWith('bearer ')) return '';
-  return header.slice(7).trim();
+  if (header.toLowerCase().startsWith('bearer ')) {
+    const bearer = header.slice(7).trim();
+    if (bearer && bearer !== 'cookie-session') {
+      return { token: bearer, via: 'bearer' };
+    }
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  if (cookies.pj_session) {
+    return { token: cookies.pj_session, via: 'cookie' };
+  }
+  return { token: '', via: 'none' };
 }
 
 function requireAuth(req, res, next) {
@@ -151,7 +217,10 @@ function requireAuth(req, res, next) {
   if (!getPjSecret()) {
     return res.status(401).json({ error: 'Erişim anahtarı henüz yapılandırılmamış.' });
   }
-  const token = extractBearerToken(req);
+  const { token, via } = extractAuthCredentials(req);
+  if (via === 'cookie' && req.method !== 'GET' && req.method !== 'HEAD' && !isTrustedCookieOrigin(req)) {
+    return res.status(403).json({ error: 'Geçersiz istek kaynağı.' });
+  }
   const session = verifyToken(token, 'session');
   if (!session) {
     return res.status(401).json({ error: 'Prop Journal oturum doğrulaması gerekli veya süresi dolmuş.' });
@@ -367,7 +436,7 @@ async function validateSafeProxyUrl(rawUrl) {
 
 app.get('/api/auth/status', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const token = extractBearerToken(req);
+  const { token } = extractAuthCredentials(req);
   const session = getPjSecret() ? verifyToken(token, 'session') : null;
   return res.json({
     configured: Boolean(getPjSecret()),
@@ -433,7 +502,8 @@ app.post('/api/auth/verify', (req, res) => {
       step: 'link_verified',
       linkProof,
       uid: payload.uid,
-      linkExpiresAt: payload.exp * 1000
+      linkExpiresAt: payload.exp * 1000,
+      serverNow: Date.now()
     });
   }
 
@@ -458,13 +528,15 @@ app.post('/api/auth/verify', (req, res) => {
     revokedJtis.set(step1.jti, step1.exp * 1000);
     clearAuthFailures(ip);
     const { token, payload } = issueToken(step1.uid, 'link+code', 'session', SESSION_TTL_SEC);
+    setSessionCookie(req, res, token);
     return res.json({
       ok: true,
       step: 'verified',
       token,
       uid: payload.uid,
       mode: payload.mode,
-      expiresAt: payload.exp * 1000
+      expiresAt: payload.exp * 1000,
+      serverNow: Date.now()
     });
   }
 
@@ -474,11 +546,15 @@ app.post('/api/auth/verify', (req, res) => {
 
 app.post('/api/auth/logout', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const token = extractBearerToken(req);
+  const { token, via } = extractAuthCredentials(req);
+  if (via === 'cookie' && !isTrustedCookieOrigin(req)) {
+    return res.status(403).json({ error: 'Geçersiz istek kaynağı.' });
+  }
   const session = verifyToken(token, 'session');
   if (session) {
     revokedJtis.set(session.jti, session.exp * 1000);
   }
+  clearSessionCookie(req, res);
   return res.json({ ok: true });
 });
 
@@ -487,7 +563,8 @@ app.post('/api/auth/authorize-action', requireAuth, (req, res) => {
     ok: true,
     uid: req.authSession.uid,
     mode: req.authSession.mode,
-    expiresAt: req.authSession.exp * 1000
+    expiresAt: req.authSession.exp * 1000,
+    serverNow: Date.now()
   });
 });
 
@@ -496,11 +573,15 @@ app.get('/api/proxy', requireAuth, async (req, res) => {
   if (!target) {
     return res.status(400).json({ error: 'Missing ?url= query parameter' });
   }
+  if (target.length > 2048) {
+    return res.status(400).json({ error: 'URL exceeds 2048 character limit' });
+  }
   let check = await validateSafeProxyUrl(target);
   if (!check.ok) {
     return res.status(check.status).json({ error: check.error });
   }
 
+  const MAX_PROXY_BYTES = 15 * 1024 * 1024;
   try {
     let currentUrl = check.url;
     let upstream = null;
@@ -529,13 +610,41 @@ app.get('/api/proxy', requireAuth, async (req, res) => {
     if (!upstream || (upstream.status >= 300 && upstream.status < 400)) {
       return res.status(502).json({ error: 'Too many upstream redirects' });
     }
-    const body = await upstream.text();
+    const contentLen = Number(upstream.headers.get('content-length') || 0);
+    if (contentLen > MAX_PROXY_BYTES) {
+      return res.status(502).json({ error: 'Upstream response exceeds 15 MB limit' });
+    }
+    const reader = upstream.body?.getReader?.();
+    let bodyBuf;
+    if (reader) {
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > MAX_PROXY_BYTES) {
+            try { await reader.cancel(); } catch (_) {}
+            return res.status(502).json({ error: 'Upstream response exceeds 15 MB limit' });
+          }
+          chunks.push(value);
+        }
+      }
+      bodyBuf = Buffer.concat(chunks, total);
+    } else {
+      const ab = await upstream.arrayBuffer();
+      if (ab.byteLength > MAX_PROXY_BYTES) {
+        return res.status(502).json({ error: 'Upstream response exceeds 15 MB limit' });
+      }
+      bodyBuf = Buffer.from(ab);
+    }
     const contentType = upstream.headers.get('content-type') || 'application/json; charset=utf-8';
     res.status(upstream.status);
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    return res.send(body);
+    return res.send(bodyBuf);
   } catch (err) {
     return res.status(502).json({ error: err?.message || 'Upstream proxy error' });
   }
