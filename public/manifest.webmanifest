@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "CFD Tarihsel Veri Merkezi",
+  "short_name": "CFD Veri",
+  "description": "15 enstrüman, 11 zaman dilimi, yerel CSV birleştirme, teknik analiz grafiği ve strateji önizleme merkezi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#050608",
+  "background_color": "#050608",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable('x-powered-by');
 app.set('trust proxy', true);
 app.use(express.json({ limit: '16kb' }));
 app.use((_req, res, next) => {
@@ -25,6 +26,7 @@ const ALLOWED_ORIGINS = String(process.env.PROP_JOURNAL_ALLOWED_ORIGINS || '')
   .split(',')
   .map(s => s.trim().replace(/\/+$/, '').toLowerCase())
   .filter(Boolean);
+const PROXY_TIMEOUT_MS = Math.max(3000, Math.min(60000, Number(process.env.PROXY_TIMEOUT_MS) || 25000));
 
 let bootstrappedSecret = '';
 
@@ -186,15 +188,25 @@ function clearSessionCookie(req, res) {
 }
 
 function isTrustedCookieOrigin(req) {
-  if (String(req.headers['x-requested-with'] || '').trim() === 'CFDDataCenter') return true;
   const origin = String(req.headers.origin || '').trim().toLowerCase();
   const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
-  if (!origin || !host) return false;
-  try {
-    return new URL(origin).host.toLowerCase() === host;
-  } catch {
-    return false;
+  if (origin) {
+    if (!host) return false;
+    try {
+      return new URL(origin).host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
   }
+  const referer = String(req.headers.referer || '').trim();
+  if (referer && host) {
+    try {
+      if (new URL(referer).host.toLowerCase() !== host) return false;
+    } catch {
+      return false;
+    }
+  }
+  return String(req.headers['x-requested-with'] || '').trim() === 'CFDDataCenter';
 }
 
 function extractAuthCredentials(req) {
@@ -288,7 +300,7 @@ function verifyDynamicCode(secret, rawCode) {
   return { ok: true, uid: 'pj-code-user' };
 }
 
-function verifySignedLink(secret, rawTs, rawUid, rawSig, referrer) {
+function verifySignedLink(secret, rawTs, rawUid, rawSig, referrer, allowedOrigins = ALLOWED_ORIGINS) {
   const tsStr = String(rawTs || '').trim();
   const uid = String(rawUid || '').trim();
   const sig = String(rawSig || '').trim().toLowerCase();
@@ -300,10 +312,13 @@ function verifySignedLink(secret, rawTs, rawUid, rawSig, referrer) {
     return { ok: false, reason: 'Kullanıcı kimliği formatı geçersiz.' };
   }
 
-  if (ALLOWED_ORIGINS.length > 0 && referrer) {
+  if (Array.isArray(allowedOrigins) && allowedOrigins.length > 0) {
+    if (!referrer) {
+      return { ok: false, reason: 'Yönlendiren site kökeni doğrulanamadı.' };
+    }
     try {
       const refOrigin = new URL(String(referrer)).origin.toLowerCase();
-      if (!ALLOWED_ORIGINS.includes(refOrigin)) {
+      if (!allowedOrigins.includes(refOrigin)) {
         return { ok: false, reason: 'Yönlendiren site kökeni izinli listede değil.' };
       }
     } catch {
@@ -312,8 +327,9 @@ function verifySignedLink(secret, rawTs, rawUid, rawSig, referrer) {
   }
 
   const tsNum = Number(tsStr);
+  const tsSec = tsStr.length > 10 ? Math.floor(tsNum / 1000) : tsNum;
   const nowSec = Math.floor(Date.now() / 1000);
-  if (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > LINK_MAX_SKEW_SEC) {
+  if (!Number.isFinite(tsSec) || tsSec <= 0 || Math.abs(nowSec - tsSec) > LINK_MAX_SKEW_SEC) {
     return { ok: false, reason: 'İmzalı bağlantının süresi dolmuş. Prop Journal üzerinden yeni bağlantı açın.' };
   }
 
@@ -487,7 +503,8 @@ app.post('/api/auth/verify', (req, res) => {
 
   // Adım 1: İmzalı Prop Journal bağlantısı doğrulaması (tek başına tam oturum açmaz)
   if (body.sig !== undefined && body.ts !== undefined) {
-    const linkRes = verifySignedLink(secret, body.ts, body.uid, body.sig, body.referrer);
+    const effReferrer = body.referrer || req.headers.referer || req.headers.origin || '';
+    const linkRes = verifySignedLink(secret, body.ts, body.uid, body.sig, effReferrer);
     if (!linkRes.ok) {
       const fails = recordAuthFailure(ip);
       return res.status(401).json({
@@ -582,12 +599,27 @@ app.get('/api/proxy', requireAuth, async (req, res) => {
   }
 
   const MAX_PROXY_BYTES = 15 * 1024 * 1024;
+  const ctrl = new AbortController();
+  let timedOut = false;
+  let clientClosed = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, PROXY_TIMEOUT_MS);
+  const onClose = () => {
+    if (!res.writableEnded) {
+      clientClosed = true;
+      ctrl.abort();
+    }
+  };
+  req.on('close', onClose);
+
   try {
     let currentUrl = check.url;
     let upstream = null;
     for (let hop = 0; hop < 3; hop++) {
       upstream = await fetch(currentUrl, {
-        signal: AbortSignal.timeout(10000),
+        signal: ctrl.signal,
         redirect: 'manual',
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
@@ -595,6 +627,7 @@ app.get('/api/proxy', requireAuth, async (req, res) => {
         }
       });
       if (upstream.status >= 300 && upstream.status < 400) {
+        try { await upstream.body?.cancel(); } catch (_) {}
         const loc = upstream.headers.get('location');
         if (!loc) break;
         const resolvedNext = new URL(loc, currentUrl).toString();
@@ -612,6 +645,7 @@ app.get('/api/proxy', requireAuth, async (req, res) => {
     }
     const contentLen = Number(upstream.headers.get('content-length') || 0);
     if (contentLen > MAX_PROXY_BYTES) {
+      try { await upstream.body?.cancel(); } catch (_) {}
       return res.status(502).json({ error: 'Upstream response exceeds 15 MB limit' });
     }
     const reader = upstream.body?.getReader?.();
@@ -639,22 +673,68 @@ app.get('/api/proxy', requireAuth, async (req, res) => {
       }
       bodyBuf = Buffer.from(ab);
     }
-    const contentType = upstream.headers.get('content-type') || 'application/json; charset=utf-8';
+    if (clientClosed || res.writableEnded) return undefined;
+    const rawContentType = String(upstream.headers.get('content-type') || 'application/json; charset=utf-8');
+    const contentType = /(?:text\/html|application\/xhtml\+xml)/i.test(rawContentType)
+      ? 'text/plain; charset=utf-8'
+      : rawContentType;
     res.status(upstream.status);
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.send(bodyBuf);
   } catch (err) {
+    if (clientClosed || res.writableEnded) return undefined;
+    if (timedOut || err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      return res.status(504).json({ error: 'Upstream request timed out' });
+    }
     return res.status(502).json({ error: err?.message || 'Upstream proxy error' });
+  } finally {
+    clearTimeout(timer);
+    req.off('close', onClose);
   }
 });
 
-app.use(express.static(__dirname));
+app.get(['/healthz', '/api/health'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ ok: true, serverNow: Date.now() });
+});
 
-app.get('*', (_req, res) => {
+app.get('/favicon.ico', (_req, res) => {
+  return res.status(204).end();
+});
+
+app.all('/api/*', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(404).json({ error: 'API endpoint not found' });
+});
+
+app.use(express.static(path.join(__dirname, 'public'), {
+  dotfiles: 'ignore',
+  setHeaders(res, filePath) {
+    if (filePath.endsWith(`${path.sep}sw.js`) || filePath.endsWith(`${path.sep}manifest.webmanifest`)) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
+
+app.get(['/', '/index.html'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
+
+const STATIC_EXT_RE = /\.(?:js|mjs|css|json|png|jpe?g|svg|ico|map|woff2?|webp|webmanifest|wasm)$/i;
+
+app.get('*', (req, res) => {
+  if (STATIC_EXT_RE.test(req.path || '')) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(404).type('text/plain').send('Not found');
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  return res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+export { app, verifySignedLink };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   app.listen(PORT, HOST, () => {

@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js",
-    "lint": "node --check server.js"
+    "build": "node --check server.js && node --check public/assets/cfd-core.js && node -e \"const fs=require('fs'),vm=require('vm'),h=fs.readFileSync('index.html','utf8'),m=h.match(/<script(?![^>]*\\\\bsrc=)[^>]*>([\\\\s\\\\S]*?)<\\\\/script>/gi)||[];for(const s of m){new vm.Script(s.replace(/<\\\\/?script[^>]*>/gi,''));}\"",
+    "lint": "node --check server.js && node --check public/assets/cfd-core.js && node -e \"const fs=require('fs'),vm=require('vm'),h=fs.readFileSync('index.html','utf8'),m=h.match(/<script(?![^>]*\\\\bsrc=)[^>]*>([\\\\s\\\\S]*?)<\\\\/script>/gi)||[];for(const s of m){new vm.Script(s.replace(/<\\\\/?script[^>]*>/gi,''));}\""
   },
   "dependencies": {
     "express": "^4.21.2"
